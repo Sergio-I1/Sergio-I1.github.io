@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technician practice test</title>
+<meta name="claude:search" content="Practice test for the 2026–2030 amateur radio Technician exam pool, 409 questions on a black background. Tap an answer to see right or wrong, the key words to memorize, a memory hook and a short explanation. Mark lucky guesses and retry missed questions.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--g:#2fd37a;--r:#ff4d6d;--s:#8fd3ff;--mute:#8a8f98;--line:#26282d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#f2f2f2;font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,select{font:inherit}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:820px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top select,.top button{height:44px;border-radius:10px;border:1px solid var(--line);background:#0d0d0f;color:#f2f2f2;padding:0 12px;cursor:pointer;font-size:16px}
+.top button[aria-pressed=true]{background:#f2f2f2;color:#000}
+.score{margin-left:auto;display:flex;gap:14px;font-weight:800;font-size:18px}
+.score .ok{color:var(--g)}.score .no{color:var(--r)}.score .gs{color:#ffc94d}
+.pos{max-width:820px;margin:0 auto;padding:0 16px;color:var(--mute);font-size:14px}
+</style>
+<div class="top">
+  <select id="sec" aria-label="Section"></select>
+  <button id="shuf" aria-pressed="true">Shuffle</button>
+  <button id="miss" aria-pressed="false">Missed</button>
+  <div class="score" aria-label="Score"><span class="ok" id="nOk">0</span><span class="no" id="nNo">0</span><span class="gs" id="nGs">0</span></div>
+</div>
+<div class="pos" id="pos"></div>
+
+<style>
+main{max-width:820px;margin:0 auto;padding:10px 16px 40px}
+.card{position:relative;background:#0b0b0c;border:1px solid var(--line);border-radius:16px;padding:20px clamp(16px,4vw,30px) 26px}
+.id{color:var(--mute);font-size:13px;font-weight:600}
+.qt{font-size:clamp(19px,3vw,24px);font-weight:600;line-height:1.3;margin:6px 0 16px}
+.fig{display:block;max-width:100%;max-height:250px;margin:0 auto 16px;background:#fff;border-radius:8px;padding:6px}
+.ch{display:grid;gap:8px}
+.ch button{display:flex;gap:10px;text-align:left;width:100%;min-height:48px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#111214;color:#f2f2f2;cursor:pointer;font-size:16px;line-height:1.35}
+.ch button b{color:var(--mute)}
+.ch button:hover:not(:disabled){border-color:#555}
+.ch button:disabled{cursor:default}
+.ch .right{border:2px solid var(--g);background:#06251a}.ch .right b{color:var(--g)}
+.ch .wrong{border:2px solid var(--r);background:#2a0911}.ch .wrong b{color:var(--r)}
+.ch .dim{opacity:.4}
+.res{font-size:22px;font-weight:800;margin:18px 0 4px}
+.res.y{color:var(--g)}.res.n{color:var(--r)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{border-radius:99px;padding:5px 12px;font-weight:600}
+.k{background:var(--s);color:#000}
+.h{background:#3a1424;color:#ffb3c8}
+.why{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:#c9cdd3}
+.guess{position:absolute;right:14px;bottom:12px;height:40px;padding:0 12px;border-radius:99px;border:1px solid #5a4a1a;background:#1a1505;color:#ffc94d;font-weight:600;cursor:pointer;font-size:14px}
+.guess[aria-pressed=true]{background:#ffc94d;color:#000}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.nav button{height:52px;border-radius:12px;border:0;font-weight:800;font-size:17px;cursor:pointer}
+.nav .bk{background:#16171a;color:#f2f2f2}.nav .nx{background:#f2f2f2;color:#000}
+.empty{color:var(--mute);text-align:center;padding:40px}
+</style>
+<main id="main"><div class="empty">Loading…</div></main>
+
+<p style="max-width:820px;margin:0 auto;padding:0 16px 30px;color:#6b7078;font-size:13px">Questions: NCVEC 2026–2030 Technician pool. Idea from Sergio Ibarra. Built with Claude.</p>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SECS={T1:'T1 Rules',T2:'T2 Operating',T3:'T3 Propagation',T4:'T4 Practices',T5:'T5 Electrical',T6:'T6 Components',T7:'T7 Circuits',T8:'T8 Signals',T9:'T9 Antennas',T0:'T0 Safety'};
+let all=[],list=[],i=0,res={},shuffled=true,missOnly=false;
+try{res=JSON.parse(localStorage.getItem('techTest')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('techTest',JSON.stringify(res))}catch(e){}};
+$('#sec').innerHTML='<option value="">All</option>'+Object.entries(SECS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+let picked=null;
+
+function build(){
+  const sec=$('#sec').value;
+  list=all.filter(x=>(!sec||x.id.startsWith(sec))&&(!missOnly||(res[x.id]&&(res[x.id].r==='n'||res[x.id].g))));
+  if(shuffled)for(let a=list.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[list[a],list[b]]=[list[b],list[a]]}
+  i=0;picked=null;render();
+}
+function score(){
+  const v=Object.values(res);
+  $('#nOk').textContent='✓ '+v.filter(r=>r.r==='y'&&!r.g).length;
+  $('#nNo').textContent='✗ '+v.filter(r=>r.r==='n').length;
+  $('#nGs').textContent='? '+v.filter(r=>r.r==='y'&&r.g).length;
+  $('#pos').textContent=list.length?`${i+1} / ${list.length}`:'';
+}
+function render(){
+  score();
+  if(!list.length){$('#main').innerHTML='<div class="empty">Nothing here.</div>';return}
+  const x=list[i],m=x.q.match(/figure (T-\d)/i),f=m?m[1].replace('-',''):null,done=picked!==null,ok=picked===x.ans,r=res[x.id];
+  const btns=['A','B','C','D'].map(L=>{
+    let c='';if(done)c=L===x.ans?'right':L===picked?'wrong':'dim';
+    return `<button data-l="${L}" class="${c}" ${done?'disabled':''}><b>${L}</b><span>${esc(x.c[L])}</span></button>`}).join('');
+  let back='';
+  if(done){
+    back=`<div class="res ${ok?'y':'n'}">${ok?'Right':'Wrong · '+x.ans}</div>
+    <div class="chips">${x.k.split(';').map(s=>`<span class="k">${esc(s.trim())}</span>`).join('')}${x.h.split(';').map(s=>`<span class="h">${esc(s.trim())}</span>`).join('')}</div>
+    <p class="why">${esc(x.w)}</p>
+    ${ok?`<button class="guess" id="gs" aria-pressed="${r&&r.g?'true':'false'}">Guessed</button><div style="height:40px"></div>`:''}`;
+  }
+  $('#main').innerHTML=`<div class="card"><div class="id">${esc(x.id)}</div><p class="qt">${esc(x.q)}</p>${f?`<img class="fig" src="${f}.png" alt="Figure ${f}">`:''}<div class="ch">${btns}</div>${back}</div>
+  <div class="nav"><button class="bk" id="bk">←</button><button class="nx" id="nx">${done?'Next':'Skip'} →</button></div>`;
+  document.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>answer(b.dataset.l));
+  $('#bk').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);
+  if($('#gs'))$('#gs').onclick=e=>{res[x.id].g=!res[x.id].g;save();e.currentTarget.setAttribute('aria-pressed',res[x.id].g);score()};
+}
+function answer(L){if(picked!==null)return;const x=list[i];picked=L;res[x.id]={r:L===x.ans?'y':'n',g:false};save();render()}
+function go(d){if(!list.length)return;i=(i+d+list.length)%list.length;picked=null;render();scrollTo(0,0)}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('select'))return;
+  const k=e.key.toUpperCase();
+  if('ABCD'.includes(k)&&k.length===1)answer(k);
+  else if('1234'.includes(e.key)&&e.key.length===1)answer('ABCD'[+e.key-1]);
+  else if(e.key==='ArrowRight'||e.key==='Enter')go(1);else if(e.key==='ArrowLeft')go(-1);
+  else if(e.key===' '&&$('#gs')){e.preventDefault();$('#gs').click()}
+});
+$('#sec').onchange=build;
+$('#shuf').onclick=e=>{shuffled=!shuffled;e.target.setAttribute('aria-pressed',shuffled);build()};
+$('#miss').onclick=e=>{missOnly=!missOnly;e.target.setAttribute('aria-pressed',missOnly);build()};
+fetch('data.json').then(r=>r.json()).then(d=>{all=d;build()}).catch(()=>{$('#main').innerHTML='<div class="empty">Could not load. Reload.</div>'});
+}
+</script>
+</body>
+</html>
