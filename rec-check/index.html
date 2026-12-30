@@ -111,25 +111,28 @@ a,a.small{color:var(--accent);font-weight:600}
 .day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .sum{font-size:1rem}
 .sum b{font-weight:700}
-.scale,.hr{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;align-items:center}
-.scale div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:.74rem;font-weight:600;color:var(--muted);text-align:right}
-.scale div span{border-right:1px solid var(--line);padding:0 4px 2px 0}
-.hrows{display:flex;flex-direction:column;gap:3px}
-.hr .t{font-variant-numeric:tabular-nums;text-align:right;font-size:.88rem;white-space:nowrap}
-.hr .tr{height:20px;background-image:linear-gradient(to right,transparent calc(100% - 1px),var(--line) 0);background-size:25% 100%}
-.hr .tr i{display:block;height:100%;background:var(--lc);border-radius:0 3px 3px 0}
-.hr.now .t{font-weight:700}
-.hr.now .tr i{box-shadow:inset 0 0 0 2px var(--ink)}
+.parts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.part{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lvl{font-weight:700;text-align:center;padding:7px 4px;border-radius:4px;background:var(--lc);color:#fff}
+.lvl.p2{color:#1F1A1A}
+.part .nm{font-weight:700;font-size:1.05rem}
+.part .hrs2{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.part .nowtag{font-size:.75rem;font-weight:700;border:1px solid var(--ink);border-radius:3px;padding:1px 6px}
+.ribbon{display:flex;gap:2px}
+.ribbon i{flex:1;height:14px;background:var(--lc)}
+.ribbon i:first-child{border-radius:3px 0 0 3px}.ribbon i:last-child{border-radius:0 3px 3px 0}
+.rlab{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
 </style>
 <section class="card">
   <div class="row"><h2>Popular times</h2><span class="small" id="barsTag"></span></div>
   <div class="days" id="tabs"></div>
   <p class="sum" id="barRead" aria-live="polite"></p>
+  <div class="parts" id="bars"></div>
   <div>
-    <div class="scale" aria-hidden="true"><span></span><div><span>Empty</span><span>Not bad</span><span>Busy</span><span>Packed</span></div></div>
-    <div class="hrows" id="bars"></div>
+    <div class="ribbon" id="ribbon" role="img" aria-label="Strip showing each open hour colored by how busy it is."></div>
+    <div class="rlab" id="rlab" aria-hidden="true"></div>
   </div>
-  <p class="small">Tap a day to see its hours.</p>
+  <p class="small">Tap a day to switch. Green is empty, gold is not bad, orange is busy, red is packed.</p>
 </section>
 
 <style>
@@ -272,21 +275,28 @@ function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" 
   if(st===null)return "";var e=en+1;
   return (st>=12)===(e>=12&&e<24)?(st%12||12)+" – "+fmtH(e%24):fmtH(st)+" – "+fmtH(e%24);
 }
+var PARTS=[["Early",0,9],["Morning",9,12],["Afternoon",12,16],["Evening",16,20],["Night",20,24]];
+function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):fmtH(a)+" – "+fmtH(b%24);}
 function drawBars(){
-  var box=$("bars"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
+  var box=$("bars"),rib=$("ribbon"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
   var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
-  box.textContent="";
+  box.textContent="";rib.textContent="";
   for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
     if(x.real)anyReal=true;if(isNow&&liveNow.length)x={v:avg(liveNow),real:true};
     var v=Math.max(1,Math.min(4,x.v));list.push({h:h,v:v,now:isNow});mx=Math.max(mx,v);mn=Math.min(mn,v);}
-  list.forEach(function(r){var row=el("div","hr"+(r.now?" now":"")),tr=el("div","tr"),bar=el("i");
-    bar.style.width=Math.round((r.v-0.5)/4*100)+"%";bar.style.setProperty("--lc","var(--l"+lvlOf(r.v)+")");tr.appendChild(bar);
-    row.appendChild(el("span","t",r.now?"Now":fmtH(r.h)));row.appendChild(tr);
-    row.setAttribute("aria-label",fmtH(r.h)+": "+LEVELS[lvlOf(r.v)]);box.appendChild(row);});
+  PARTS.forEach(function(P){var a=Math.max(P[1],hrs[0]),b2=Math.min(P[2],hrs[1]);if(b2<=a)return;
+    var mine=list.filter(function(r){return r.h>=a&&r.h<b2;}),lv=lvlOf(mine.reduce(function(t,r){return t+r.v;},0)/mine.length);
+    var row=el("div","part"),tag=el("span","lvl p"+lv,LEVELS[lv]),mid=el("div");tag.style.setProperty("--lc","var(--l"+lv+")");
+    mid.appendChild(el("div","nm",P[0]));mid.appendChild(el("div","hrs2",rng(a,b2)));
+    row.appendChild(tag);row.appendChild(mid);
+    row.appendChild(mine.some(function(r){return r.now;})?el("span","nowtag","Now"):el("span"));box.appendChild(row);});
+  list.forEach(function(r){var c=el("i");c.style.setProperty("--lc","var(--l"+lvlOf(r.v)+")");c.title=fmtH(r.h)+": "+LEVELS[lvlOf(r.v)];rib.appendChild(c);});
+  var lab=$("rlab");lab.textContent="";
+  if(list.length){[hrs[0],Math.round((hrs[0]+hrs[1])/2),hrs[1]].forEach(function(t){lab.appendChild(el("span","",fmtH(t%24)));});}
   var rd=$("barRead");rd.textContent="";
-  if(list.length){var busy=span(list,function(r){return r.v>=mx-0.35;}),quiet=span(list,function(r){return r.v<=mn+0.25;});
+  if(list.length){var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;});
     rd.appendChild(el("b","",LONG[selDay]+": "));
-    rd.appendChild(document.createTextNode("busiest "+busy+", quietest "+quiet+"."));}
+    rd.appendChild(document.createTextNode("go around "+fmtH(best.h)+" for the most room. Busiest around "+fmtH(worst.h)+"."));}
   $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
   Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
     t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
