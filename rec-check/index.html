@@ -35,6 +35,14 @@ a,a.small{color:var(--accent);font-weight:600}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .small{font-size:.875rem;color:var(--muted)}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+/* glossy pass: frosted cards over soft maroon and gold glows */
+:root{--glass:rgba(255,255,255,.62);--glass-line:rgba(255,255,255,.85);--g1:#E9B9BD;--g2:#EBD9A8;--g3:#D9C4C6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--glass:rgba(40,32,33,.55);--glass-line:rgba(255,255,255,.13);--g1:#5A1A20;--g2:#5E4A1E;--g3:#2B2022}}
+:root[data-theme="dark"]{--glass:rgba(40,32,33,.55);--glass-line:rgba(255,255,255,.13);--g1:#5A1A20;--g2:#5E4A1E;--g3:#2B2022}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 8% 12%,var(--g1),transparent 70%),radial-gradient(55% 40% at 96% 38%,var(--g2),transparent 70%),radial-gradient(70% 45% at 35% 100%,var(--g3),transparent 70%)}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--glass-line);border-radius:22px;box-shadow:0 10px 30px rgba(60,20,25,.12),inset 0 1px 0 var(--glass-line);padding:18px}
+.top{background:linear-gradient(180deg,#6A1A1E,#501214);box-shadow:0 6px 20px rgba(60,20,25,.25)}
+.wrap{gap:14px;padding-top:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -70,12 +78,27 @@ a,a.small{color:var(--accent);font-weight:600}
 .tips{display:flex;flex-wrap:wrap;gap:2px 20px}
 .tips b{font-weight:700}
 </style>
+<style>
+.hoursline{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:6px;padding:9px 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.tile .tl{font-size:.8rem;font-weight:700;line-height:1.2}
+.tile .tl em{display:block;font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .ts{font-size:.76rem;color:var(--muted);line-height:1.25}
+.tile .lvl{padding:4px 10px}
+.tile.pred{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--paper))}
+.lvl.none{background:var(--line);color:var(--ink)}
+@media (max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
 <section class="card" aria-live="polite">
-  <div class="row"><h2>Right now</h2><span class="pill" id="openNote"></span></div>
-  <div class="now"><h1 class="feel" id="lvlWord">…</h1><div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-  <p class="small" id="lvlNote"></p>
+  <div class="row"><h2>Today at the Rec</h2><span class="pill" id="openNote"></span></div>
+  <p class="hoursline" id="lvlNote"></p>
+  <div class="tiles" id="tiles">
+    <div class="tile" id="tPast"></div>
+    <div class="tile" id="tNow"></div>
+    <div class="tile pred" id="tNext"></div>
+  </div>
   <div class="zones" id="areas"></div>
-  <div class="tips" id="tips"></div>
   <p class="small" id="closedLine" hidden>Check-ins open when the Rec does. <button class="linkbtn" id="demoBtn2" type="button">See a demo</button></p>
 </section>
 
@@ -122,14 +145,16 @@ a,a.small{color:var(--accent);font-weight:600}
 .cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:4px;padding:0 2px}
 .cols button{flex:1;min-width:0;border:0;padding:0;background:var(--lc);border-radius:5px 5px 0 0;cursor:pointer;opacity:.8}
 .cols button:hover{opacity:1}
+.cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,var(--paper)) 5px 9px)}
+details summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+details .days{margin-top:8px}
 .cols button.sel{opacity:1;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .xax{grid-column:2;display:flex;gap:4px;padding:5px 2px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
 .xax span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
 .xax .on{font-weight:700}
 </style>
 <section class="card">
-  <div class="row"><h2>Popular times</h2><span class="small" id="barsTag"></span></div>
-  <div class="days" id="tabs"></div>
+  <div class="row"><h2 id="chartH">Hour by hour</h2><span class="small" id="barsTag"></span></div>
   <p class="sum" id="barRead"></p>
   <div class="pick" id="pick" aria-live="polite"></div>
   <div class="chart">
@@ -137,7 +162,8 @@ a,a.small{color:var(--accent);font-weight:600}
     <div class="plot"><div class="cols" id="bars"></div></div>
     <div class="xax" id="xax" aria-hidden="true"></div>
   </div>
-  <p class="small">Tap a day or a bar.</p>
+  <p class="small" id="legend"></p>
+  <details id="daysBox"><summary>See another day</summary><div class="days" id="tabs"></div></details>
 </section>
 
 <style>
@@ -161,6 +187,21 @@ a,a.small{color:var(--accent);font-weight:600}
 
 </main>
 
+<style>
+.tile,.chip,.lv,.day,.pill,.lvl{border-radius:12px}
+.tile{background:var(--glass);border-color:var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-line)}
+.tile.pred{background:color-mix(in srgb,var(--gold) 20%,var(--glass));border-color:var(--gold)}
+.chip,.lv,.day{background:var(--glass);border-color:var(--glass-line)}
+.lv{border-top:4px solid var(--lc)}
+.day.first{border-radius:12px 0 0 12px}.day.last{border-radius:0 12px 12px 0}.day:not(.first):not(.last){border-radius:0}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.lvl{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.12)}
+.cols button{border-radius:8px 8px 0 0;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%);background-color:var(--lc);opacity:.9}
+.cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,transparent) 5px 9px)}
+.plot{border-bottom-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.pill{border-radius:999px;padding:3px 12px}
+</style>
 <script>
 (function(){
 "use strict";
@@ -232,6 +273,15 @@ function grid(){var g={};shared.forEach(function(r){var c=chi(r.t),k=c.dow+"-"+c
 function dayHours(dow,now){var nd=addDays(now.ymd,(dow-now.dow+7)%7);return hoursFor(nd.ymd,nd.dow)||REG(dow);}
 function valAt(g,dow,h){var real=g[dow+"-"+h];return {v:real?avg(real):guess(dow,h),real:!!real};}
 
+/* demo pretends it is a Wednesday at 5:20 PM in a normal semester week */
+function nowC(){return practiceOn?{ymd:"2027-01-20",dow:3,h:17,min:20}:chi(Date.now());}
+function pastHour(now){ /* check-ins made during the clock hour that just ended */
+  if(practiceOn)return {n:9,v:3.3};
+  var m=shared.filter(function(r){var c=chi(r.t);return c.ymd===now.ymd&&c.h===now.h-1;});return {n:m.length,v:avg(m)};
+}
+function tile(id,label,range,lv,sub){var t=$(id),l=el("span","tl",label),tag=el("span","lvl "+(lv?"p"+lv:"none"),lv?LEVELS[lv]:"—");t.textContent="";
+  l.appendChild(el("em","",range));if(lv)tag.style.setProperty("--lc","var(--l"+lv+")");t.appendChild(l);t.appendChild(tag);t.appendChild(el("span","ts",sub));}
+
 /* ---------- drawing ---------- */
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 
@@ -241,28 +291,27 @@ function liveSet(now){var t=Date.now();if(!(isOpen(now)||practiceOn))return [];
   return (practiceOn?practice:shared).filter(function(r){return t-r.t<WINDOW&&t-r.t>-5*MIN;});}
 function segs(cls,lv){var w=el("div",cls);w.style.setProperty("--lc","var(--l"+(lv||1)+")");for(var i=0;i<4;i++)w.appendChild(el("i",i<lv?"on":""));return w;}
 function drawLive(now){
-  var open=isOpen(now),h=hoursFor(now.ymd,now.dow),recent=liveSet(now),active=open||practiceOn;
-  var bars=$("meter").children,word=$("lvlWord"),note=$("lvlNote"),i,lv=recent.length?lvlOf(avg(recent)):0,nx=nextOpen(now),pill=$("openNote");
-  for(i=0;i<4;i++)bars[i].className=i<lv?"on":"";
-  $("meter").hidden=!lv;$("meter").style.setProperty("--lc","var(--l"+(lv||1)+")");
-  pill.className="pill"+(open?"":" shut");
-  pill.textContent=practiceOn?"Demo":open?"Open until "+fmtH(h[1]):"Closed";
-  if(!active){word.textContent="Closed";note.textContent=nx?"Opens "+nx:"Next opening not posted yet";}
-  else if(!recent.length){word.textContent="No check-ins";note.textContent="Nobody has checked in during the last 45 minutes.";}
-  else{var newest=Math.max.apply(null,recent.map(function(r){return r.t;}));word.textContent=LEVELS[lv];
-    note.textContent="Updated "+ago(newest)+" · "+recent.length+(recent.length===1?" check-in":" check-ins")+" in the last 45 min";}
-  var box=$("areas");box.textContent="";box.hidden=!active;
-  if(active)AREAS.slice(1).forEach(function(a){
+  var open=isOpen(now),h=hoursFor(now.ymd,now.dow),recent=liveSet(now),nx=nextOpen(now),pill=$("openNote"),g=grid();
+  pill.className="pill"+(open?"":" shut");pill.textContent=practiceOn?"Demo":open?"Open":"Closed";
+  $("lvlNote").textContent=open?fmtH(h[0])+" – "+fmtH(h[1]):nx?"Opens "+nx:"Closed";
+  $("tiles").hidden=!open;
+  if(open){
+    var uNow=valAt(g,now.dow,now.h).v,ph=pastHour(now);
+    if(now.h-1>=h[0]){var up=valAt(g,now.dow,now.h-1).v;
+      tile("tPast","Past hour",rng(now.h-1,now.h),lvlOf(ph.n?ph.v:up),ph.n?ph.n+(ph.n===1?" check-in":" check-ins"):"No check-ins, so this is the usual level");}
+    else tile("tPast","Past hour","",0,"Just opened");
+    tile("tNow","Right now",fmtH(now.h).replace(" ",":"+("0"+now.min).slice(-2)+" "),lvlOf(recent.length?avg(recent):uNow),
+      recent.length?recent.length+(recent.length===1?" check-in":" check-ins")+", last 45 min":"No check-ins yet, usual level");
+    if(now.h+1<h[1]){var un=valAt(g,now.dow,now.h+1).v,pv=un+(recent.length?(avg(recent)-uNow)*0.5:0);
+      tile("tNext","Next hour",rng(now.h+1,now.h+2),lvlOf(pv),"Prediction");}
+    else tile("tNext","Next hour","",0,"Closes at "+fmtH(h[1]));
+  }
+  var box=$("areas"),zs=recent.filter(function(r){return r.a!=="all";});box.textContent="";box.hidden=!open||!zs.length;
+  if(open&&zs.length)AREAS.slice(1).forEach(function(a){
     var mine=recent.filter(function(r){return r.a===a[0];}),zl=mine.length?lvlOf(avg(mine)):0;
     box.appendChild(el("span","zn",a[1]));box.appendChild(segs("zb",zl));
     box.appendChild(el("span","zw"+(zl?"":" none"),zl?LEVELS[zl]:"No check-in"));
     box.appendChild(el("span","za",zl?ago(Math.max.apply(null,mine.map(function(r){return r.t;}))):""));});
-  var tips=$("tips"),g=grid();tips.textContent="";tips.hidden=!open;
-  if(open){var cur=valAt(g,now.dow,now.h).v,best=null,x;
-    if(now.h+1<h[1]){var nxv=valAt(g,now.dow,now.h+1).v,d=nxv-cur,sp=el("span","","Next hour: ");
-      sp.appendChild(el("b","",d>0.25?"usually busier":d<-0.25?"usually quieter":"about the same"));tips.appendChild(sp);}
-    for(x=now.h;x<h[1];x++){var v=valAt(g,now.dow,x).v;if(best===null||v<best.v)best={h:x,v:v};}
-    if(best){var sp2=el("span","","Quietest left today: ");sp2.appendChild(el("b","",best.h===now.h?"now":fmtH(best.h)));tips.appendChild(sp2);}}
 }
 
 function drawHours(now){
@@ -280,8 +329,9 @@ function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" 
   if(st===null)return "";var e=en+1;
   return (st>=12)===(e>=12&&e<24)?(st%12||12)+" – "+fmtH(e%24):fmtH(st)+" – "+fmtH(e%24);
 }
+function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):fmtH(a)+" – "+fmtH(b%24);}
 function drawBars(){
-  var box=$("bars"),xax=$("xax"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[];
+  var box=$("bars"),xax=$("xax"),g=grid(),now=nowC(),h,anyReal=false,hrs=dayHours(selDay,now),list=[];
   var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
   box.textContent="";xax.textContent="";
   for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
@@ -290,16 +340,20 @@ function drawBars(){
   if(!list.length)return;
   var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;}),cur=list.filter(function(r){return r.now;})[0];
   if(selHour===null||selHour<hrs[0]||selHour>=hrs[1])selHour=cur?cur.h:worst.h;
-  list.forEach(function(r,i){var b=el("button",r.h===selHour?"sel":""),lv=lvlOf(r.v);b.type="button";b.id="bar-"+r.h;
+  list.forEach(function(r,i){var today=selDay===now.dow&&isOpen(now),fut=today&&r.h>now.h;
+    var b=el("button",(r.h===selHour?"sel":"")+(fut?" pred":"")),lv=lvlOf(r.v);b.type="button";b.id="bar-"+r.h;
     b.style.height=Math.round((r.v-0.5)/4*100)+"%";b.style.setProperty("--lc","var(--l"+lv+")");
     b.setAttribute("aria-label",fmtH(r.h)+", "+LEVELS[lv]);b.addEventListener("click",function(){selHour=r.h;drawBars();});box.appendChild(b);
     var near=Math.abs(r.h-selHour)===1&&(selHour-hrs[0])%2===1;xax.appendChild(el("span",r.h===selHour?"on":"",(r.h===selHour||(i%2===0&&!near))?(r.h%12||12)+(r.h>=12?"p":"a"):""));});
   var s0=list.filter(function(r){return r.h===selHour;})[0],pk=$("pick"),l0=lvlOf(s0.v),tag=el("span","lvl p"+l0,LEVELS[l0]);pk.textContent="";
   tag.style.setProperty("--lc","var(--l"+l0+")");pk.appendChild(el("b","",fmtH(s0.h)));pk.appendChild(tag);
-  if(s0.now)pk.appendChild(el("span","small","right now"));
+  var liveT=selDay===now.dow&&isOpen(now);
+  pk.appendChild(el("span","small",s0.now?"right now":liveT&&s0.h>now.h?"prediction":liveT?"earlier today":"usually"));
   var rd=$("barRead");rd.textContent="";rd.appendChild(el("b","",LONG[selDay]+": "));
   rd.appendChild(document.createTextNode("most room around "+fmtH(best.h)+", busiest around "+fmtH(worst.h)+"."));
   $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
+  $("chartH").textContent=(selDay===now.dow?"Today":LONG[selDay].slice(0,-1))+", hour by hour";
+  $("legend").textContent=liveT?"Solid bars already happened. Striped bars are a prediction. Tap a bar.":"Tap a bar.";
   Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
     t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
 }
@@ -308,12 +362,12 @@ function drawSay(now){
   var open=isOpen(now),ok=(open&&canWrite)||practiceOn,msg=$("sayMsg");
   $("sayBody").hidden=!open&&!practiceOn;$("sayCard").hidden=!open&&!practiceOn;$("closedLine").hidden=open||practiceOn;
   Array.prototype.forEach.call($("levels").children,function(b){b.disabled=!ok;});
-  $("practiceBtn").hidden=open&&canWrite;
+  $("practiceBtn").hidden=open&&canWrite&&!practiceOn;
   $("practiceBtn").textContent=practiceOn?"End demo":"See a demo";
   $("syncNote").hidden=!open||!$("syncNote").textContent;
 }
 
-function drawAll(){var now=chi(Date.now());drawLive(now);drawHours(now);drawSay(now);}
+function drawAll(){var now=nowC();drawLive(now);drawHours(now);drawSay(now);}
 
 /* ---------- controls ---------- */
 AREAS.forEach(function(a){var b=el("button","chip",a[1]);b.type="button";b.id="area-"+a[0];b.setAttribute("aria-pressed",String(a[0]===area));
@@ -324,7 +378,7 @@ AREAS.forEach(function(a){var b=el("button","chip",a[1]);b.type="button";b.id="a
 [1,2,3,4,5,6,0].forEach(function(d){var b=el("button","day"+(d===1||d===6?" first":"")+(d===5||d===0?" last":""));b.type="button";b.id="day-"+d;b.dataset.d=String(d);
   b.style.gridColumn=String(d===6?7:d===0?8:d);b.appendChild(el("span","",DAYS[d]));
   b.addEventListener("click",function(){selDay=d;selHour=null;drawBars();});$("tabs").appendChild(b);});
-function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["weights",4,2],["cardio",3,9],["courts",2,14],["pool",1,31],["all",3,6],["weights",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}$("sayMsg").textContent=practiceOn?"Demo with sample check-ins. Nothing gets saved.":"";drawAll();}
+function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["weights",4,2],["cardio",3,9],["courts",2,14],["pool",1,31],["all",3,6],["weights",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}selDay=nowC().dow;selHour=null;$("sayMsg").textContent=practiceOn?"Demo: pretend it is Wednesday, 5:20 PM. Nothing gets saved.":"";drawAll();drawBars();}
 $("practiceBtn").addEventListener("click",toggleDemo);$("demoBtn2").addEventListener("click",toggleDemo);
 
 var busy=false;
