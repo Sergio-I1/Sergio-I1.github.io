@@ -58,6 +58,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 
 <main class="wrap">
 
+<div class="themebar"><span class="small">Theme</span><div class="seg" id="looks"></div></div>
+
 <style>
 .pill{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:3px;background:var(--ink);color:var(--paper)}
 .pill.shut{background:none;color:var(--muted);border:1px solid var(--line)}
@@ -113,7 +115,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
     <div class="tile" id="tPast"></div>
     <div class="tile pred" id="tNext"></div>
   </div>
-  <p class="small center" id="closedLine" hidden>Check-ins open when the Rec does. <button class="linkbtn" id="demoBtn2" type="button">See a demo</button></p>
+  <p class="small center" id="closedLine" hidden><button class="linkbtn" id="demoBtn2" type="button">See how it looks when open</button></p>
 </section>
 
 <style>
@@ -184,18 +186,39 @@ details .days{margin-top:8px}
 .hrs li:last-child{border-bottom:0}
 .hrs li.today{font-weight:700}
 .hrs .shut{color:var(--muted)}
+.hrs li{align-items:center}
+.hrs li b{font-weight:700;white-space:nowrap}
+.hrs li span:first-child{flex:none}
+.hrs li i{font-style:normal;color:var(--muted);font-size:.85rem;margin-left:8px}
+.hrs li span:last-child{text-align:right}
+.extra{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--line);padding-top:10px}
+.extra h3{margin:8px 0 0;font-size:1rem;font-weight:700}
 .foot{text-align:center;padding:4px 8px}
 </style>
 <section class="card">
-  <div class="row"><h2>Hours</h2><a class="small" href="https://www.campusrecreation.txst.edu/about-us/hours.html">Official hours</a></div>
+  <div class="row"><h2>Rec hours</h2><a class="small" href="https://www.campusrecreation.txst.edu/about-us/hours.html">Official hours</a></div>
   <ul class="hrs" id="hrs"></ul>
-  <p class="small">Pool and climbing wall keep their own hours. Checked Dec 26, 2026.</p>
+  <div class="extra">
+    <h3>Pool</h3>
+    <p class="small">Spring semester, starting Jan 19</p>
+    <ul class="hrs">
+      <li><span><b>Mon – Thu</b></span><span>6 – 8 AM · 11 AM – 1 PM · 4:30 – 8 PM</span></li>
+      <li><span><b>Friday</b></span><span>6 – 8 AM · 11 AM – 1 PM</span></li>
+      <li><span><b>Saturday</b></span><span class="shut">Closed</span></li>
+      <li><span><b>Sunday</b></span><span>4:30 – 8 PM</span></li>
+    </ul>
+    <h3>Climbing wall</h3>
+    <p class="small">Closed for repairs right now. Reopening is planned for January and could change.</p>
+    <ul class="hrs">
+      <li><span><b>Mon – Fri</b></span><span>4 – 9 PM</span></li>
+      <li><span><b>Saturday</b></span><span class="shut">Closed</span></li>
+      <li><span><b>Sunday</b></span><span>1 – 4 PM</span></li>
+    </ul>
+  </div>
+  <p class="small">Copied from Campus Recreation on Dec 30, 2026. Hours can change, so check the official page.</p>
 </section>
 
-<section class="card" id="themeCard">
-  <div class="row"><h2>Theme</h2><span class="small">Saved on this device</span></div>
-  <div class="seg" id="looks"></div>
-</section>
+
 
 <footer class="foot small">
   Idea from Sergio Ibarra. Built with Claude.<br>
@@ -218,6 +241,8 @@ details .days{margin-top:8px}
 .cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,transparent) 5px 9px)}
 .plot{border-bottom-color:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pill{border-radius:999px;padding:3px 12px}
+.themebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 4px}
+.themebar .chip{padding:4px 12px;font-size:.85rem}
 /* themes: "glass" is the default above and follows light/dark; the rest are fixed worlds */
 :root[data-look="clean"]{--bg:#F4F5F7;--paper:#fff;--ink:#1D2330;--muted:#667085;--line:#E4E7EC;--accent:#2F5D8A;--gold:#9DBBDD;--glass:#fff;--glass-line:#E4E7EC;--l1:#2E8B57;--l2:#B8902A;--l3:#D0661F;--l4:#B3261E;color-scheme:light}
 :root[data-look="night"]{--bg:#0A0A0B;--paper:#151517;--ink:#F3F3F1;--muted:#9A9A9F;--line:#2B2B30;--accent:#C8F560;--gold:#C8F560;--glass:#151517;--glass-line:#2B2B30;--l1:#5FE39A;--l2:#F2D34B;--l3:#FF9A3D;--l4:#FF5A5A;color-scheme:dark}
@@ -235,7 +260,7 @@ details .days{margin-top:8px}
 .cols .slot{flex:1;min-width:0}
 .cols button.nodata{background:var(--line);background-image:none;opacity:1}
 .cols button.cur{opacity:1;animation:breathe 2.4s ease-in-out infinite}
-.cols button.next{background:none;border:2px dashed var(--muted);border-bottom:0;opacity:1}
+.cols button.next{background:repeating-linear-gradient(135deg,var(--lc) 0 3px,transparent 3px 13px);border:2px solid var(--lc);border-bottom:0;opacity:1}
 @keyframes breathe{50%{filter:brightness(1.18)}}
 .xax span{line-height:1.05}
 .xax span b{display:block;font-weight:700}
@@ -335,9 +360,10 @@ function drawLive(now){
   $("todayH").textContent=LONG[now.dow].slice(0,-1);
   $("hoursNote").textContent=open?"Open "+fmtH(h[0])+" – "+fmtH(h[1]):"";
   $("tiles").hidden=!open;$("gauge").hidden=false;
+  gf.style.opacity=open?"1":"0";
   if(!open){gf.style.strokeDasharray="0 100";$("nowWord").textContent="Closed";$("lvlNote").textContent=nx?"Opens "+nx:"Next opening not posted yet";return;}
   var uNow=valAt(g,now.dow,now.h).v,v=recent.length?avg(recent):uNow,lv=lvlOf(v),ph=pastHour(now);
-  gf.style.strokeDasharray=Math.round(Math.max(1,Math.min(4,v))*25)+" 100";gf.style.stroke="var(--l"+lv+")";
+  gf.style.strokeDasharray=Math.round(6+(Math.max(1,Math.min(4,v))-1)/3*94)+" 100";gf.style.stroke="var(--l"+lv+")";
   $("nowWord").textContent=LEVELS[lv];
   $("lvlNote").textContent="Right now · "+(recent.length?recent.length+(recent.length===1?" check-in":" check-ins")+" in the last 45 min":"no check-ins yet, this is the usual level");
   if(now.h-1>=h[0]){var up=valAt(g,now.dow,now.h-1).v;
@@ -348,13 +374,15 @@ function drawLive(now){
 }
 
 function drawHours(now){
-  var ul=$("hrs"),rows=[],i;ul.textContent="";
+  var ul=$("hrs"),rows=[],i,WK=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];ul.textContent="";
+  function md(ymd){return new Date(ymd+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});}
   for(i=0;i<7;i++){var d=i?addDays(now.ymd,i):now,h=hoursFor(d.ymd,d.dow);
-    var txt=h?fmtH(h[0])+" – "+fmtH(h[1]):h===null?"Closed":"Not posted",name=dayLabel(d.ymd),last=rows[rows.length-1];
-    if(last&&last.txt===txt&&!h){last.to=name;}else rows.push({from:name,to:"",txt:txt,open:!!h,today:i===0});}
-  rows.forEach(function(r){var li=el("li",r.today?"today":"");
-    li.appendChild(el("span","",r.to?r.from+" – "+r.to:r.from));
-    li.appendChild(el("span",r.open?"":"shut",r.txt));ul.appendChild(li);});
+    var txt=h?fmtH(h[0])+" – "+fmtH(h[1]):h===null?"Closed":"Not posted",last=rows[rows.length-1];
+    if(last&&last.txt===txt&&!h){last.toW=WK[d.dow];last.toD=md(d.ymd);}
+    else rows.push({w:i?WK[d.dow]:"Today",d:md(d.ymd),toW:"",toD:"",txt:txt,open:!!h,today:i===0});}
+  rows.forEach(function(r){var li=el("li",r.today?"today":""),l=el("span");
+    l.appendChild(el("b","",r.toW?r.w+" to "+r.toW:r.w));l.appendChild(el("i","",r.toD?r.d+" – "+r.toD:r.d));
+    li.appendChild(l);li.appendChild(el("span",r.open?"":"shut",r.txt));ul.appendChild(li);});
 }
 
 function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" */
@@ -390,7 +418,7 @@ function drawBars(){
   else if(s0.n){pk.appendChild(tag);pk.appendChild(el("span","small",(s0.kind==="cur"?"so far, ":"")+s0.n+(s0.n===1?" check-in":" check-ins")));}
   else pk.appendChild(el("span","small","no check-ins"+(s0.kind==="cur"?" yet":"")+", usual level is "+LEVELS[l0].toLowerCase()));
   $("barsTag").textContent="It's "+(now.h%12||12)+":"+("0"+now.min).slice(-2)+(now.h>=12?" PM":" AM");
-  $("legend").textContent="Colored bars are real check-ins. Grey means nobody checked in that hour. The dashed bar is the next hour's prediction. Later hours show up as they happen.";
+  $("legend").textContent="Colored bars are real check-ins. Grey means nobody checked in that hour. The striped bar is the next hour's prediction. Later hours show up as they happen.";
 }
 
 function drawSay(now){
@@ -416,7 +444,7 @@ var busy=false;
 function note(s){var n=$("syncNote");n.textContent=s;n.hidden=!s||!isOpen(chi(Date.now()));}
 function say(l){
   var msg=$("sayMsg"),r={a:area,l:l,t:Date.now()};
-  if(practiceOn){practice.push(r);msg.textContent="Demo: marked "+LEVELS[l];drawAll();drawBars();return;}
+  if(practiceOn){practice=[r];msg.textContent="Demo: showing "+LEVELS[l]+". Tap another to see it change.";drawAll();drawBars();return;}
   if(busy||!isOpen(chi(Date.now())))return;
   var wait=COOLDOWN-(Date.now()-lastTap(area));
   if(wait>0){msg.textContent="Already got yours. Again in "+Math.ceil(wait/MIN)+" min.";return;}
@@ -435,7 +463,7 @@ var look="glass";try{look=localStorage.getItem("reccheck.look")||"glass";}catch(
 function setLook(k){look=k;if(k==="glass")document.documentElement.removeAttribute("data-look");else document.documentElement.setAttribute("data-look",k);
   try{localStorage.setItem("reccheck.look",k);}catch(e){}
   Array.prototype.forEach.call($("looks").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.k===k));});}
-[["glass","Glass"],["clean","Clean"],["night","Night"],["sunset","Sunset"]].forEach(function(x){var b=el("button","chip",x[1]);b.type="button";b.id="look-"+x[0];b.dataset.k=x[0];
+[["glass","Glass"],["night","Night"],["sunset","Sunset"],["clean","Clean"]].forEach(function(x){var b=el("button","chip",x[1]);b.type="button";b.id="look-"+x[0];b.dataset.k=x[0];
   b.addEventListener("click",function(){setLook(x[0]);});$("looks").appendChild(b);});
 setLook(look);
 
