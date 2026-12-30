@@ -109,37 +109,27 @@ a,a.small{color:var(--accent);font-weight:600}
 .day:hover{background:var(--bg)}
 .day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 .day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.read{font-size:1.05rem}
-.read b{font-weight:700}
-.plot{position:relative}
-.bars,.ticks{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:3px}
-.bars{height:140px;align-items:end;border-bottom:2px solid var(--ink)}
-.bars .b{display:block;border:0;padding:0;border-radius:3px 3px 0 0;background:var(--bar);cursor:pointer;min-height:0}
-.bars .b:hover{background:color-mix(in srgb,var(--accent) 60%,var(--bar))}
-.bars .b.sel{background:var(--accent)}
-.bars .b.now{background:var(--gold)}
-.bars .b.live{background:var(--gold);outline:2px solid var(--ink);outline-offset:-2px}
-.bars .b.sel{background:var(--accent)}
-.bars .b.off{cursor:default}
-.noon{position:absolute;top:0;bottom:0;left:calc(100% * 6 / 17 - 2px);border-left:1px dashed var(--muted);pointer-events:none}
-.ticks{font-size:.82rem;font-variant-numeric:tabular-nums;padding-top:5px;white-space:nowrap}
-.ticks span{overflow:visible}
-.ticks .nowt{font-weight:700;color:var(--accent)}
-.ampm{display:grid;grid-template-columns:6fr 11fr;font-size:.75rem;font-weight:700;letter-spacing:.1em;color:var(--muted);padding-top:2px}
-.ampm span{padding-left:2px}
-.ampm span+span{padding-left:6px}
-.facts{display:flex;flex-wrap:wrap;gap:4px 24px}
-.facts b{font-weight:700}
+.sum{font-size:1rem}
+.sum b{font-weight:700}
+.scale,.hr{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;align-items:center}
+.scale div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:.74rem;font-weight:600;color:var(--muted);text-align:right}
+.scale div span{border-right:1px solid var(--line);padding:0 4px 2px 0}
+.hrows{display:flex;flex-direction:column;gap:3px}
+.hr .t{font-variant-numeric:tabular-nums;text-align:right;font-size:.88rem;white-space:nowrap}
+.hr .tr{height:20px;background-image:linear-gradient(to right,transparent calc(100% - 1px),var(--line) 0);background-size:25% 100%}
+.hr .tr i{display:block;height:100%;background:var(--lc);border-radius:0 3px 3px 0}
+.hr.now .t{font-weight:700}
+.hr.now .tr i{box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
 <section class="card">
   <div class="row"><h2>Popular times</h2><span class="small" id="barsTag"></span></div>
   <div class="days" id="tabs"></div>
-  <p class="read" id="barRead" aria-live="polite"></p>
+  <p class="sum" id="barRead" aria-live="polite"></p>
   <div>
-    <div class="plot"><div class="bars" id="bars"></div></div>
-    <div class="ticks" id="ticks" aria-hidden="true"></div>
+    <div class="scale" aria-hidden="true"><span></span><div><span>Empty</span><span>Not bad</span><span>Busy</span><span>Packed</span></div></div>
+    <div class="hrows" id="bars"></div>
   </div>
-  <div class="row"><div class="facts" id="quiet"></div><span class="small">Tap a day or a bar</span></div>
+  <p class="small">Tap a day to see its hours.</p>
 </section>
 
 <style>
@@ -277,33 +267,27 @@ function drawHours(now){
     li.appendChild(el("span",r.open?"":"shut",r.txt));ul.appendChild(li);});
 }
 
+function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" */
+  var st=null,en=null,i;for(i=0;i<list.length;i++){if(pick(list[i])){if(st===null)st=list[i].h;en=list[i].h;}else if(st!==null)break;}
+  if(st===null)return "";var e=en+1;
+  return (st>=12)===(e>=12&&e<24)?(st%12||12)+" – "+fmtH(e%24):fmtH(st)+" – "+fmtH(e%24);
+}
 function drawBars(){
-  var box=$("bars"),ticks=$("ticks"),g=grid(),now=chi(Date.now()),h,anyReal=false,best=null,worst=null,hrs=dayHours(selDay,now),vals={};
-  box.textContent="";ticks.textContent="";var liveNow=selDay===now.dow?liveSet(now).filter(function(){return isOpen(now);}):[];
-  if(selHour===null||selHour<hrs[0]||selHour>=hrs[1])selHour=(selDay===now.dow&&now.h>=hrs[0]&&now.h<hrs[1])?now.h:null;
-  for(h=6;h<=22;h++){if(h>=hrs[0]&&h<hrs[1]){vals[h]=valAt(g,selDay,h);if(vals[h].real)anyReal=true;
-    if(best===null||vals[h].v<best.v)best={h:h,v:vals[h].v};if(worst===null||vals[h].v>worst.v)worst={h:h,v:vals[h].v};}}
-  if(selHour===null&&worst)selHour=worst.h;
-  for(h=6;h<=22;h++){(function(h){
-    var b=el("button","b"),x=vals[h];b.type="button";b.id="bar-"+h;
-    if(!x){b.className="b off";b.style.height="0";b.disabled=true;b.setAttribute("aria-label",fmtH(h)+", closed");}
-    else{b.style.height=Math.round(Math.max(1,Math.min(4,x.v))/4*100)+"%";
-      var isNow=selDay===now.dow&&h===now.h&&isOpen(now);
-      if(isNow&&liveNow.length){b.style.height=Math.round(Math.max(1,Math.min(4,avg(liveNow)))/4*100)+"%";b.className="b live";}
-      else if(h===selHour)b.className="b sel";else if(isNow)b.className="b now";
-      b.setAttribute("aria-label",fmtH(h)+", "+LEVELS[lvlOf(x.v)]);
-      b.addEventListener("click",function(){selHour=h;drawBars();});}
-    box.appendChild(b);
-    ticks.appendChild(el("span","",h%3===0?(h%12||12)+(h>=12?"p":"a"):""));
-  })(h);}
+  var box=$("bars"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
+  var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
+  box.textContent="";
+  for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
+    if(x.real)anyReal=true;if(isNow&&liveNow.length)x={v:avg(liveNow),real:true};
+    var v=Math.max(1,Math.min(4,x.v));list.push({h:h,v:v,now:isNow});mx=Math.max(mx,v);mn=Math.min(mn,v);}
+  list.forEach(function(r){var row=el("div","hr"+(r.now?" now":"")),tr=el("div","tr"),bar=el("i");
+    bar.style.width=Math.round((r.v-0.5)/4*100)+"%";bar.style.setProperty("--lc","var(--l"+lvlOf(r.v)+")");tr.appendChild(bar);
+    row.appendChild(el("span","t",r.now?"Now":fmtH(r.h)));row.appendChild(tr);
+    row.setAttribute("aria-label",fmtH(r.h)+": "+LEVELS[lvlOf(r.v)]);box.appendChild(row);});
   var rd=$("barRead");rd.textContent="";
-  if(selHour!==null&&vals[selHour]){var u=lvlOf(vals[selHour].v),isCur=selDay===now.dow&&selHour===now.h&&isOpen(now);
-    if(isCur&&liveNow.length){var ll=lvlOf(avg(liveNow));rd.appendChild(el("b","","Live: "));
-      rd.appendChild(document.createTextNode(LEVELS[ll].toLowerCase()+(ll>u?", busier than usual":ll<u?", quieter than usual":", about usual")));}
-    else{rd.appendChild(el("b","",DAYS[selDay]+" "+fmtH(selHour)+": "));rd.appendChild(document.createTextNode("usually "+USUAL[u]));}}
+  if(list.length){var busy=span(list,function(r){return r.v>=mx-0.35;}),quiet=span(list,function(r){return r.v<=mn+0.25;});
+    rd.appendChild(el("b","",LONG[selDay]+": "));
+    rd.appendChild(document.createTextNode("busiest "+busy+", quietest "+quiet+"."));}
   $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
-  var q=$("quiet");q.textContent="";
-  [["Quietest",best],["Busiest",worst]].forEach(function(x){if(!x[1])return;var d=el("span","",x[0]+" ");d.appendChild(el("b","",fmtH(x[1].h)));q.appendChild(d);});
   Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
     t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
 }
