@@ -79,6 +79,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .tips b{font-weight:700}
 </style>
 <style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week span{text-align:center;padding:5px 0;border-radius:10px;font-size:.82rem;font-weight:600;color:var(--muted);border:1px solid var(--glass-line)}
+.week span.on{background:var(--gold);border-color:var(--gold);color:#1F1A1A;font-weight:800;box-shadow:0 2px 8px rgba(172,145,85,.45)}
 .hoursline{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{border:1px solid var(--line);border-radius:6px;padding:9px 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
@@ -91,7 +94,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 @media (max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="card" aria-live="polite">
-  <div class="row"><h2>Today at the Rec</h2><span class="pill" id="openNote"></span></div>
+  <div class="row"><h2 id="todayH">Today at the Rec</h2><span class="pill" id="openNote"></span></div>
+  <div class="week" id="week" aria-hidden="true"></div>
   <p class="hoursline" id="lvlNote"></p>
   <div class="tiles" id="tiles">
     <div class="tile" id="tPast"></div>
@@ -134,7 +138,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .sum{font-size:1rem}
 .sum b{font-weight:700}
-.pick{display:flex;align-items:center;gap:10px;min-height:34px}
+.pick{display:flex;align-items:center;gap:6px 10px;min-height:34px;flex-wrap:wrap}
+.pick b{white-space:nowrap}
 .pick b{font-family:var(--display);font-size:1.7rem;line-height:1;letter-spacing:.02em}
 .lvl{font-weight:700;padding:4px 12px;border-radius:4px;background:var(--lc);color:#fff}
 .lvl.p2{color:#1F1A1A}
@@ -153,9 +158,8 @@ details .days{margin-top:8px}
 .xax span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
 .xax .on{font-weight:700}
 </style>
-<section class="card">
-  <div class="row"><h2 id="chartH">Hour by hour</h2><span class="small" id="barsTag"></span></div>
-  <p class="sum" id="barRead"></p>
+<section class="card" id="chartCard">
+  <div class="row"><h2 id="chartH">Today so far</h2><span class="small" id="barsTag"></span></div>
   <div class="pick" id="pick" aria-live="polite"></div>
   <div class="chart">
     <div class="yax" aria-hidden="true"><span>Packed</span><span>Busy</span><span>Not bad</span><span>Empty</span></div>
@@ -163,7 +167,6 @@ details .days{margin-top:8px}
     <div class="xax" id="xax" aria-hidden="true"></div>
   </div>
   <p class="small" id="legend"></p>
-  <details id="daysBox"><summary>See another day</summary><div class="days" id="tabs"></div></details>
 </section>
 
 <style>
@@ -201,6 +204,14 @@ details .days{margin-top:8px}
 .cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,transparent) 5px 9px)}
 .plot{border-bottom-color:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pill{border-radius:999px;padding:3px 12px}
+.cols .slot{flex:1;min-width:0}
+.cols button.nodata{background:var(--line);background-image:none;opacity:1}
+.cols button.cur{opacity:1;animation:breathe 2.4s ease-in-out infinite}
+.cols button.next{background:none;border:2px dashed var(--muted);border-bottom:0;opacity:1}
+@keyframes breathe{50%{filter:brightness(1.18)}}
+.xax span{line-height:1.05}
+.xax span b{display:block;font-weight:700}
+.xax span i{font-style:normal;font-size:.66rem;color:var(--muted)}
 </style>
 <script>
 (function(){
@@ -331,31 +342,35 @@ function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" 
 }
 function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):fmtH(a)+" – "+fmtH(b%24);}
 function drawBars(){
-  var box=$("bars"),xax=$("xax"),g=grid(),now=nowC(),h,anyReal=false,hrs=dayHours(selDay,now),list=[];
-  var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
+  var box=$("bars"),xax=$("xax"),g=grid(),now=nowC(),open=isOpen(now),hrs=hoursFor(now.ymd,now.dow),recent=liveSet(now);
+  $("chartCard").hidden=!open;
+  Array.prototype.forEach.call($("week").children,function(c,i){c.className=[1,2,3,4,5,6,0][i]===now.dow?"on":"";});
+  $("todayH").textContent=LONG[now.dow].slice(0,-1)+" at the Rec";
+  if(!open)return;
   box.textContent="";xax.textContent="";
-  for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
-    if(x.real)anyReal=true;if(isNow&&liveNow.length)x={v:avg(liveNow),real:true};
-    list.push({h:h,v:Math.max(1,Math.min(4,x.v)),now:isNow});}
-  if(!list.length)return;
-  var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;}),cur=list.filter(function(r){return r.now;})[0];
-  if(selHour===null||selHour<hrs[0]||selHour>=hrs[1])selHour=cur?cur.h:worst.h;
-  list.forEach(function(r,i){var today=selDay===now.dow&&isOpen(now),fut=today&&r.h>now.h;
-    var b=el("button",(r.h===selHour?"sel":"")+(fut?" pred":"")),lv=lvlOf(r.v);b.type="button";b.id="bar-"+r.h;
-    b.style.height=Math.round((r.v-0.5)/4*100)+"%";b.style.setProperty("--lc","var(--l"+lv+")");
-    b.setAttribute("aria-label",fmtH(r.h)+", "+LEVELS[lv]);b.addEventListener("click",function(){selHour=r.h;drawBars();});box.appendChild(b);
-    var near=Math.abs(r.h-selHour)===1&&(selHour-hrs[0])%2===1;xax.appendChild(el("span",r.h===selHour?"on":"",(r.h===selHour||(i%2===0&&!near))?(r.h%12||12)+(r.h>=12?"p":"a"):""));});
+  var byHour={};shared.forEach(function(r){var c=chi(r.t);if(c.ymd===now.ymd)(byHour[c.h]=byHour[c.h]||[]).push(r);});
+  var list=[],h;
+  for(h=hrs[0];h<hrs[1];h++){var u=valAt(g,now.dow,h).v,it={h:h,kind:"later",v:u,n:0};
+    if(h<now.h){var m=byHour[h]||[];it.kind="past";if(practiceOn){it.n=3+(h*7)%6;}else if(m.length){it.n=m.length;it.v=avg(m);}}
+    else if(h===now.h){it.kind="cur";if(recent.length){it.n=recent.length;it.v=avg(recent);}}
+    else if(h===now.h+1){it.kind="next";it.v=u+(recent.length?(avg(recent)-valAt(g,now.dow,now.h).v)*0.5:0);}
+    it.v=Math.max(1,Math.min(4,it.v));list.push(it);}
+  if(selHour===null||selHour<hrs[0]||selHour>now.h+1||selHour>=hrs[1])selHour=now.h;
+  list.forEach(function(r,i){var lv=lvlOf(r.v),e;
+    if(r.kind==="later"){e=el("div","slot");}
+    else{e=el("button",(r.kind==="cur"?"cur ":r.kind==="next"?"next ":"")+(r.kind!=="next"&&!r.n?"nodata ":"")+(r.h===selHour?"sel":""));e.type="button";e.id="bar-"+r.h;
+      e.style.height=Math.round((r.v-0.5)/4*100)+"%";e.style.setProperty("--lc","var(--l"+lv+")");
+      e.setAttribute("aria-label",rng(r.h,r.h+1)+", "+LEVELS[lv]);e.addEventListener("click",function(){selHour=r.h;drawBars();});}
+    box.appendChild(e);
+    var lab=el("span","");if(i%2===0){lab.appendChild(el("b","",String(r.h%12||12)));lab.appendChild(el("i","",r.h>=12?"PM":"AM"));}
+    xax.appendChild(lab);});
   var s0=list.filter(function(r){return r.h===selHour;})[0],pk=$("pick"),l0=lvlOf(s0.v),tag=el("span","lvl p"+l0,LEVELS[l0]);pk.textContent="";
-  tag.style.setProperty("--lc","var(--l"+l0+")");pk.appendChild(el("b","",fmtH(s0.h)));pk.appendChild(tag);
-  var liveT=selDay===now.dow&&isOpen(now);
-  pk.appendChild(el("span","small",s0.now?"right now":liveT&&s0.h>now.h?"prediction":liveT?"earlier today":"usually"));
-  var rd=$("barRead");rd.textContent="";rd.appendChild(el("b","",LONG[selDay]+": "));
-  rd.appendChild(document.createTextNode("most room around "+fmtH(best.h)+", busiest around "+fmtH(worst.h)+"."));
-  $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
-  $("chartH").textContent=(selDay===now.dow?"Today":LONG[selDay].slice(0,-1))+", hour by hour";
-  $("legend").textContent=liveT?"Solid bars already happened. Striped bars are a prediction. Tap a bar.":"Tap a bar.";
-  Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
-    t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
+  tag.style.setProperty("--lc","var(--l"+l0+")");pk.appendChild(el("b","",rng(s0.h,s0.h+1)));
+  if(s0.kind==="next"){pk.appendChild(tag);pk.appendChild(el("span","small","prediction, not known yet"));}
+  else if(s0.n){pk.appendChild(tag);pk.appendChild(el("span","small",(s0.kind==="cur"?"so far, ":"")+s0.n+(s0.n===1?" check-in":" check-ins")));}
+  else pk.appendChild(el("span","small","no check-ins"+(s0.kind==="cur"?" yet":"")+", usual level is "+LEVELS[l0].toLowerCase()));
+  $("barsTag").textContent="It's "+(now.h%12||12)+":"+("0"+now.min).slice(-2)+(now.h>=12?" PM":" AM");
+  $("legend").textContent="Colored bars are real check-ins. Grey means nobody checked in that hour. The dashed bar is the next hour's prediction. Later hours show up as they happen.";
 }
 
 function drawSay(now){
@@ -375,9 +390,7 @@ AREAS.forEach(function(a){var b=el("button","chip",a[1]);b.type="button";b.id="a
   $("chips").appendChild(b);});
 [1,2,3,4].forEach(function(l){var b=el("button","lv",LEVELS[l]);b.type="button";b.id="level-"+l;b.style.setProperty("--lc","var(--l"+l+")");
   b.addEventListener("click",function(){say(l);});$("levels").appendChild(b);});
-[1,2,3,4,5,6,0].forEach(function(d){var b=el("button","day"+(d===1||d===6?" first":"")+(d===5||d===0?" last":""));b.type="button";b.id="day-"+d;b.dataset.d=String(d);
-  b.style.gridColumn=String(d===6?7:d===0?8:d);b.appendChild(el("span","",DAYS[d]));
-  b.addEventListener("click",function(){selDay=d;selHour=null;drawBars();});$("tabs").appendChild(b);});
+["M","T","W","T","F","S","S"].forEach(function(x){$("week").appendChild(el("span","",x));});
 function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["weights",4,2],["cardio",3,9],["courts",2,14],["pool",1,31],["all",3,6],["weights",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}selDay=nowC().dow;selHour=null;$("sayMsg").textContent=practiceOn?"Demo: pretend it is Wednesday, 5:20 PM. Nothing gets saved.":"";drawAll();drawBars();}
 $("practiceBtn").addEventListener("click",toggleDemo);$("demoBtn2").addEventListener("click",toggleDemo);
 
