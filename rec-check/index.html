@@ -56,6 +56,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 </style>
 <header class="top"><div class="top-in"><b>Rec Check</b><span>Texas State · Student Rec Center</span></div></header>
 
+<button id="demoExit" type="button" hidden>End demo ✕</button>
 <main class="wrap">
 
 <div class="themebar"><span class="small">Theme</span><div class="seg" id="looks"></div></div>
@@ -180,6 +181,15 @@ details .days{margin-top:8px}
   <p class="small" id="legend"></p>
 </section>
 
+<section class="card">
+  <details id="weekBox">
+    <summary class="big">See the past week</summary>
+    <div class="wkax" aria-hidden="true"><span></span><div><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>10 PM</span></div></div>
+    <div class="wk" id="wk"></div>
+    <p class="small" id="wkNote"></p>
+  </details>
+</section>
+
 <style>
 .hrs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hrs li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -243,6 +253,19 @@ details .days{margin-top:8px}
 .cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,transparent) 5px 9px)}
 .plot{border-bottom-color:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pill{border-radius:999px;padding:3px 12px}
+#demoExit{position:fixed;top:12px;right:12px;z-index:20;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:1rem;background:#fff;color:#501214;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 3px var(--gold);cursor:pointer}
+.wk{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.wkrow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 10px;align-items:center}
+.wkrow .lab b{display:block;font-weight:700;line-height:1.1}
+.wkrow .lab i{font-style:normal;color:var(--muted);font-size:.8rem}
+.wkstrip{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
+.wkstrip i{height:22px;border-radius:4px;background:var(--line)}
+.wkstrip i.off{background:none}
+.wkrow .sub{grid-column:2;font-size:.8rem;color:var(--muted)}
+.wkax{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;font-size:.75rem;color:var(--muted)}
+.wkax div{display:flex;justify-content:space-between}
+summary.big{list-style:none;display:block;text-align:center;border:1px solid var(--glass-line);background:var(--glass);border-radius:14px;padding:12px;font-weight:800;color:var(--ink)}
+summary.big::-webkit-details-marker{display:none}
 .themebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 4px}
 .themebar .chip{padding:4px 12px;font-size:.85rem}
 /* themes: "glass" is the default above and follows light/dark; the rest are fixed worlds */
@@ -423,6 +446,24 @@ function drawBars(){
   $("legend").textContent="Colored bars are real check-ins. Grey means nobody checked in that hour. The striped bar is the next hour's prediction. Later hours show up as they happen.";
 }
 
+function drawWeek(now){
+  var box=$("wk"),by={},WKS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],any=false;box.textContent="";
+  shared.forEach(function(r){var c=chi(r.t),k=c.ymd+"-"+c.h;(by[k]=by[k]||[]).push(r);});
+  for(var i=1;i<=7;i++){var d=addDays(now.ymd,-i),hrs=hoursFor(d.ymd,d.dow),row=el("div","wkrow"),lab=el("div","lab"),strip=el("div","wkstrip"),top=null,n=0;
+    lab.appendChild(el("b","",i===1?"Yesterday":WKS[d.dow]));
+    lab.appendChild(el("i","",new Date(d.ymd+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})));
+    for(var h=6;h<=22;h++){var c=el("i",""),openH=hrs&&h>=hrs[0]&&h<hrs[1];
+      if(!openH)c.className="off";
+      else{var m=by[d.ymd+"-"+h],v=practiceOn?guess(d.dow,h):(m?avg(m):0);
+        if(v){var lv=lvlOf(v);c.style.background="var(--l"+lv+")";c.title=fmtH(h)+": "+LEVELS[lv];n++;if(!top||v>top.v)top={h:h,v:v};}
+        else c.title=fmtH(h)+": no check-ins";}
+      strip.appendChild(c);}
+    if(n)any=true;
+    row.appendChild(lab);row.appendChild(strip);
+    row.appendChild(el("span","sub",!hrs?(hrs===null?"Closed":"Hours not posted"):n?"Busiest around "+fmtH(top.h)+" ("+LEVELS[lvlOf(top.v)].toLowerCase()+")":"No check-ins that day"));
+    box.appendChild(row);}
+  $("wkNote").textContent=practiceOn?"Demo: sample week, not real Rec data.":any?"Each block is one hour. Grey means nobody checked in.":"No check-ins in the past week yet. This fills in as people use it.";
+}
 function drawSay(now){
   var open=isOpen(now),ok=(open&&canWrite)||practiceOn,msg=$("sayMsg");
   $("sayBody").hidden=!open&&!practiceOn;$("sayCard").hidden=!open&&!practiceOn;$("closedLine").hidden=open||practiceOn;
@@ -432,7 +473,7 @@ function drawSay(now){
   $("syncNote").hidden=!open||!$("syncNote").textContent;
 }
 
-function drawAll(){var now=nowC();drawLive(now);drawHours(now);drawSay(now);}
+function drawAll(){var now=nowC();drawLive(now);drawHours(now);drawSay(now);drawWeek(now);$("demoExit").hidden=!practiceOn;}
 
 /* ---------- controls ---------- */
 
@@ -440,7 +481,7 @@ function drawAll(){var now=nowC();drawLive(now);drawHours(now);drawSay(now);}
   b.addEventListener("click",function(){say(l);});$("levels").appendChild(b);});
 
 function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["all",4,5],["all",3,9],["all",3,14],["all",2,31],["all",3,6],["all",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}selDay=nowC().dow;selHour=null;$("sayMsg").textContent=practiceOn?"Demo: pretend it is Wednesday, 5:20 PM. Nothing gets saved.":"";drawAll();drawBars();}
-$("practiceBtn").addEventListener("click",toggleDemo);$("demoBtn2").addEventListener("click",toggleDemo);
+$("practiceBtn").addEventListener("click",toggleDemo);$("demoExit").addEventListener("click",function(){if(practiceOn)toggleDemo();window.scrollTo(0,0);});$("demoBtn2").addEventListener("click",toggleDemo);
 
 var busy=false;
 function note(s){var n=$("syncNote");n.textContent=s;n.hidden=!s||!isOpen(chi(Date.now()));}
