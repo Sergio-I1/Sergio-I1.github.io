@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rec Check</title>
+<meta name="claude:search" content="Rec Check is an unofficial student-made page that shows how busy the Texas State Student Recreation Center is. People tap Empty, Not bad, Busy or Packed for the whole gym, weights, cardio, courts or pool, and see the current level, a popular-times bar chart for each day and the week's hours. Flat maroon and gold look, like a campus rec site. A gym occupancy tracker, like a crowd meter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan (from looking at Google popular times, Waitz and campus rec live-count pages): dense, table-like, a row per area with a bar and an updated time; one-color histogram with the live hour in gold. Flat paper, hairline borders, square-ish corners,
+   maroon header with a gold rule, condensed athletic caps for headings. One bar color; no glows or glass. */
+:root{
+  --bg:#F5F3EF; --paper:#FFFFFF; --ink:#1F1A1A; --muted:#6B6260; --line:#DDD7CF;
+  --brand:#501214; --gold:#AC9155; --accent:#501214; --bar:#C9A5A7;
+  --l1:#2E8B57; --l2:#B8902A; --l3:#D0661F; --l4:#B3261E;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141111; --paper:#1E1A1A; --ink:#F2EDEA; --muted:#A89E9A; --line:#3A3331;
+  --accent:#D3B878; --bar:#6B5A45; --l1:#4FB37C; --l2:#D9B24A; --l3:#EE8A45; --l4:#E8605A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141111; --paper:#1E1A1A; --ink:#F2EDEA; --muted:#A89E9A; --line:#3A3331;
+  --accent:#D3B878; --bar:#6B5A45; --l1:#4FB37C; --l2:#D9B24A; --l3:#EE8A45; --l4:#E8605A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4}
+h1,h2,p{margin:0}
+h2{font-weight:700;font-size:1rem}
+button{font:inherit;color:inherit}
+a,a.small{color:var(--accent);font-weight:600}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:10px 12px 32px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.small{font-size:.875rem;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);border-bottom:3px solid var(--gold);color:#fff}
+.top-in{max-width:560px;margin:0 auto;padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top b{font-family:var(--display);font-size:1.5rem;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+.top span{font-size:.85rem;color:rgba(255,255,255,.82)}
+</style>
+<header class="top"><div class="top-in"><b>Rec Check</b><span>Texas State · Student Rec Center</span></div></header>
+
+<main class="wrap">
+
+<style>
+.pill{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:3px;background:var(--ink);color:var(--paper)}
+.pill.shut{background:none;color:var(--muted);border:1px solid var(--line)}
+.now{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.feel{font-family:var(--display);font-weight:700;font-size:3rem;line-height:.9;text-transform:uppercase}
+.meter{display:flex;gap:3px;width:96px}
+.meter i{flex:1;height:22px;background:var(--line)}
+.meter i.on{background:var(--lc)}
+.zones{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 10px;align-items:center;border-top:1px solid var(--line)}
+.zones>*{padding:7px 0;border-bottom:1px solid var(--line)}
+.zones .zn{font-weight:600}
+.zones .zb{display:flex;gap:2px;border-bottom:1px solid var(--line);align-self:stretch;align-items:center}
+.zones .zb i{flex:1;height:8px;background:var(--line)}
+.zones .zb i.on{background:var(--lc)}
+.zones .zw{font-weight:700;text-align:right}
+.zones .za{color:var(--muted);font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.zones .none{color:var(--muted);font-weight:400}
+.tips{display:flex;flex-wrap:wrap;gap:2px 20px}
+.tips b{font-weight:700}
+</style>
+<section class="card" aria-live="polite">
+  <div class="row"><h2>Right now</h2><span class="pill" id="openNote"></span></div>
+  <div class="now"><h1 class="feel" id="lvlWord">…</h1><div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <p class="small" id="lvlNote"></p>
+  <div class="zones" id="areas"></div>
+  <div class="tips" id="tips"></div>
+  <p class="small" id="closedLine" hidden>Check-ins open when the Rec does. <button class="linkbtn" id="demoBtn2" type="button">See a demo</button></p>
+</section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:6px 9px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lv{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--lc);border-radius:4px;padding:12px 4px;font-weight:700;cursor:pointer}
+.lv:hover:not(:disabled){background:var(--bg)}
+.lv:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer}
+.say-body{display:flex;flex-direction:column;gap:12px}
+@media (max-width:400px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="card" id="sayCard">
+  <div class="row"><h2>There now? Check in</h2><span class="small">Anonymous, one tap</span></div>
+  <div class="say-body" id="sayBody">
+    <div class="seg" id="chips"></div>
+    <div class="levels" id="levels"></div>
+  </div>
+  <div class="row"><span class="small" id="sayMsg" role="status"></span><button class="linkbtn small" id="practiceBtn" type="button" hidden>See a demo</button></div>
+  <p class="small" id="syncNote" hidden></p>
+</section>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(2,minmax(0,1fr));gap:0}
+.day{border:1px solid var(--line);border-left-width:0;background:var(--paper);padding:9px 0;font-weight:600;cursor:pointer}
+.day.first{border-left-width:1px;border-radius:4px 0 0 4px}
+.day.last{border-radius:0 4px 4px 0}
+.day:hover{background:var(--bg)}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.read{font-size:1.05rem}
+.read b{font-weight:700}
+.plot{position:relative}
+.bars,.ticks{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:3px}
+.bars{height:140px;align-items:end;border-bottom:2px solid var(--ink)}
+.bars .b{display:block;border:0;padding:0;border-radius:3px 3px 0 0;background:var(--bar);cursor:pointer;min-height:0}
+.bars .b:hover{background:color-mix(in srgb,var(--accent) 60%,var(--bar))}
+.bars .b.sel{background:var(--accent)}
+.bars .b.now{background:var(--gold)}
+.bars .b.live{background:var(--gold);outline:2px solid var(--ink);outline-offset:-2px}
+.bars .b.sel{background:var(--accent)}
+.bars .b.off{cursor:default}
+.noon{position:absolute;top:0;bottom:0;left:calc(100% * 6 / 17 - 2px);border-left:1px dashed var(--muted);pointer-events:none}
+.ticks{font-size:.82rem;font-variant-numeric:tabular-nums;padding-top:5px;white-space:nowrap}
+.ticks span{overflow:visible}
+.ticks .nowt{font-weight:700;color:var(--accent)}
+.ampm{display:grid;grid-template-columns:6fr 11fr;font-size:.75rem;font-weight:700;letter-spacing:.1em;color:var(--muted);padding-top:2px}
+.ampm span{padding-left:2px}
+.ampm span+span{padding-left:6px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 24px}
+.facts b{font-weight:700}
+</style>
+<section class="card">
+  <div class="row"><h2>Popular times</h2><span class="small" id="barsTag"></span></div>
+  <div class="days" id="tabs"></div>
+  <p class="read" id="barRead" aria-live="polite"></p>
+  <div>
+    <div class="plot"><div class="bars" id="bars"></div></div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+  </div>
+  <div class="row"><div class="facts" id="quiet"></div><span class="small">Tap a day or a bar</span></div>
+</section>
+
+<style>
+.hrs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hrs li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hrs li:last-child{border-bottom:0}
+.hrs li.today{font-weight:700}
+.hrs .shut{color:var(--muted)}
+.foot{text-align:center;padding:4px 8px}
+</style>
+<section class="card">
+  <div class="row"><h2>Hours</h2><a class="small" href="https://www.campusrecreation.txst.edu/about-us/hours.html">Official hours</a></div>
+  <ul class="hrs" id="hrs"></ul>
+  <p class="small">Pool and climbing wall keep their own hours. Checked Dec 26, 2026.</p>
+</section>
+
+<footer class="foot small">
+  Idea from Sergio Ibarra. Built with Claude.<br>
+  Student project. Not run by Texas State or Campus Recreation.
+</footer>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var TZ="America/Chicago", MIN=60000, WINDOW=45*MIN, COOLDOWN=10*MIN;
+var AREAS=[["all","All"],["weights","Weights"],["cardio","Cardio"],["courts","Courts"],["pool","Pool"]];
+var AREA_NAME={}; AREAS.forEach(function(a){AREA_NAME[a[0]]=a[1];});
+var LEVELS=["","Empty","Not bad","Busy","Packed"];
+var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var LONG=["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"];
+var $=function(id){return document.getElementById(id);};
+
+/* ---------- time and hours (Central time) ---------- */
+var fmt=new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"});
+function chi(ms){var p={};fmt.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});
+  return {ymd:p.year+"-"+p.month+"-"+p.day,dow:DAYS.indexOf(p.weekday),h:(+p.hour)%24,min:+p.minute};}
+function addDays(ymd,n){var a=ymd.split("-").map(Number),t=new Date(Date.UTC(a[0],a[1]-1,a[2]+n));
+  return {ymd:t.toISOString().slice(0,10),dow:t.getUTCDay()};}
+function dayLabel(ymd){return new Date(ymd+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});}
+function fmtH(h){var s=h>=12?"PM":"AM",x=h%12||12;return x+" "+s;}
+function REG(d){return d===0?[10,23]:d===6?[10,20]:[6,23];}
+function RED(d){return (d===0||d===6)?[12,17]:[6,20];}
+var SPECIAL={"2026-11-25":[6,20],"2026-11-26":null,"2026-11-27":null,"2026-11-28":[12,17],"2027-03-26":[6,20],"2027-03-28":[12,17]};
+/* returns [open,close], null = closed, undefined = not posted yet */
+function hoursFor(ymd,dow){
+  if(Object.prototype.hasOwnProperty.call(SPECIAL,ymd))return SPECIAL[ymd];
+  if(ymd<"2026-08-13")return undefined;
+  if(ymd<="2026-12-02")return REG(dow);
+  if(ymd<="2026-12-23")return RED(dow);
+  if(ymd<="2027-01-03")return null;
+  if(ymd<="2027-01-18")return RED(dow);
+  if(ymd>="2027-03-15"&&ymd<="2027-03-21")return RED(dow);
+  if(ymd<="2027-05-03")return REG(dow);
+  if(ymd<="2027-07-31")return RED(dow);
+  return undefined;
+}
+function isOpen(now){var h=hoursFor(now.ymd,now.dow);return !!h&&now.h>=h[0]&&now.h<h[1];}
+function nextOpen(now){
+  var h=hoursFor(now.ymd,now.dow);
+  if(h&&now.h<h[0])return "today, "+fmtH(h[0]);
+  for(var i=1;i<=45;i++){var d=addDays(now.ymd,i),x=hoursFor(d.ymd,d.dow);
+    if(x===undefined)break;
+    if(x)return dayLabel(d.ymd)+", "+fmtH(x[0]);}
+  return "";
+}
+
+/* ---------- reports ---------- */
+var shared=[], practice=[], dbRef=null, mode="wait", canWrite=true, area="all", practiceOn=false, selDay=chi(Date.now()).dow, selHour=null;
+function clean(r){
+  if(!r||typeof r!=="object")return null;
+  var l=Number(r.l),t=Number(r.t);
+  if(!AREA_NAME[r.a]||!(l>=1&&l<=4)||Math.round(l)!==l||!isFinite(t)||t>Date.now()+5*MIN)return null;
+  return {a:r.a,l:l,t:t};
+}
+function loadLocal(){try{var a=JSON.parse(localStorage.getItem("reccheck.reports")||"[]");return Array.isArray(a)?a.map(clean).filter(Boolean):[];}catch(e){return [];}}
+function saveLocal(){try{localStorage.setItem("reccheck.reports",JSON.stringify(shared.slice(-500)));}catch(e){}}
+function lastTap(a){try{return +localStorage.getItem("reccheck.tap."+a)||0;}catch(e){return 0;}}
+function markTap(a){try{localStorage.setItem("reccheck.tap."+a,String(Date.now()));}catch(e){}}
+function avg(list){if(!list.length)return 0;var s=0;list.forEach(function(r){s+=r.l;});return s/list.length;}
+function lvlOf(v){return Math.max(1,Math.min(4,Math.round(v)));}
+
+/* estimate for hours nobody has reported yet: a common campus-gym shape, not TXST data */
+var WK={6:1.3,7:1.6,8:1.8,9:2,10:2.2,11:2.5,12:2.6,13:2.4,14:2.5,15:2.9,16:3.4,17:3.8,18:3.8,19:3.5,20:3,21:2.4,22:1.8};
+function guess(dow,h){
+  if(dow===6)return h<13?1.8:h<17?2.3:1.9;
+  if(dow===0)return h<14?1.9:h<18?2.4:h<21?2.8:2;
+  return (WK[h]||2)*([0,1.05,0.97,0.9,0.84,0.68][dow]||1);
+}
+function grid(){var g={};shared.forEach(function(r){var c=chi(r.t),k=c.dow+"-"+c.h;(g[k]=g[k]||[]).push(r);});return g;}
+function dayHours(dow,now){var nd=addDays(now.ymd,(dow-now.dow+7)%7);return hoursFor(nd.ymd,nd.dow)||REG(dow);}
+function valAt(g,dow,h){var real=g[dow+"-"+h];return {v:real?avg(real):guess(dow,h),real:!!real};}
+
+/* ---------- drawing ---------- */
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+var USUAL=["","not too busy","a little busy","busy","as busy as it gets"];
+function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/MIN));return m<1?"just now":m+" min ago";}
+function liveSet(now){var t=Date.now();if(!(isOpen(now)||practiceOn))return [];
+  return (practiceOn?practice:shared).filter(function(r){return t-r.t<WINDOW&&t-r.t>-5*MIN;});}
+function segs(cls,lv){var w=el("div",cls);w.style.setProperty("--lc","var(--l"+(lv||1)+")");for(var i=0;i<4;i++)w.appendChild(el("i",i<lv?"on":""));return w;}
+function drawLive(now){
+  var open=isOpen(now),h=hoursFor(now.ymd,now.dow),recent=liveSet(now),active=open||practiceOn;
+  var bars=$("meter").children,word=$("lvlWord"),note=$("lvlNote"),i,lv=recent.length?lvlOf(avg(recent)):0,nx=nextOpen(now),pill=$("openNote");
+  for(i=0;i<4;i++)bars[i].className=i<lv?"on":"";
+  $("meter").hidden=!lv;$("meter").style.setProperty("--lc","var(--l"+(lv||1)+")");
+  pill.className="pill"+(open?"":" shut");
+  pill.textContent=practiceOn?"Demo":open?"Open until "+fmtH(h[1]):"Closed";
+  if(!active){word.textContent="Closed";note.textContent=nx?"Opens "+nx:"Next opening not posted yet";}
+  else if(!recent.length){word.textContent="No check-ins";note.textContent="Nobody has checked in during the last 45 minutes.";}
+  else{var newest=Math.max.apply(null,recent.map(function(r){return r.t;}));word.textContent=LEVELS[lv];
+    note.textContent="Updated "+ago(newest)+" · "+recent.length+(recent.length===1?" check-in":" check-ins")+" in the last 45 min";}
+  var box=$("areas");box.textContent="";box.hidden=!active;
+  if(active)AREAS.slice(1).forEach(function(a){
+    var mine=recent.filter(function(r){return r.a===a[0];}),zl=mine.length?lvlOf(avg(mine)):0;
+    box.appendChild(el("span","zn",a[1]));box.appendChild(segs("zb",zl));
+    box.appendChild(el("span","zw"+(zl?"":" none"),zl?LEVELS[zl]:"No check-in"));
+    box.appendChild(el("span","za",zl?ago(Math.max.apply(null,mine.map(function(r){return r.t;}))):""));});
+  var tips=$("tips"),g=grid();tips.textContent="";tips.hidden=!open;
+  if(open){var cur=valAt(g,now.dow,now.h).v,best=null,x;
+    if(now.h+1<h[1]){var nxv=valAt(g,now.dow,now.h+1).v,d=nxv-cur,sp=el("span","","Next hour: ");
+      sp.appendChild(el("b","",d>0.25?"usually busier":d<-0.25?"usually quieter":"about the same"));tips.appendChild(sp);}
+    for(x=now.h;x<h[1];x++){var v=valAt(g,now.dow,x).v;if(best===null||v<best.v)best={h:x,v:v};}
+    if(best){var sp2=el("span","","Quietest left today: ");sp2.appendChild(el("b","",best.h===now.h?"now":fmtH(best.h)));tips.appendChild(sp2);}}
+}
+
+function drawHours(now){
+  var ul=$("hrs"),rows=[],i;ul.textContent="";
+  for(i=0;i<7;i++){var d=i?addDays(now.ymd,i):now,h=hoursFor(d.ymd,d.dow);
+    var txt=h?fmtH(h[0])+" – "+fmtH(h[1]):h===null?"Closed":"Not posted",name=dayLabel(d.ymd),last=rows[rows.length-1];
+    if(last&&last.txt===txt&&!h){last.to=name;}else rows.push({from:name,to:"",txt:txt,open:!!h,today:i===0});}
+  rows.forEach(function(r){var li=el("li",r.today?"today":"");
+    li.appendChild(el("span","",r.to?r.from+" – "+r.to:r.from));
+    li.appendChild(el("span",r.open?"":"shut",r.txt));ul.appendChild(li);});
+}
+
+function drawBars(){
+  var box=$("bars"),ticks=$("ticks"),g=grid(),now=chi(Date.now()),h,anyReal=false,best=null,worst=null,hrs=dayHours(selDay,now),vals={};
+  box.textContent="";ticks.textContent="";var liveNow=selDay===now.dow?liveSet(now).filter(function(){return isOpen(now);}):[];
+  if(selHour===null||selHour<hrs[0]||selHour>=hrs[1])selHour=(selDay===now.dow&&now.h>=hrs[0]&&now.h<hrs[1])?now.h:null;
+  for(h=6;h<=22;h++){if(h>=hrs[0]&&h<hrs[1]){vals[h]=valAt(g,selDay,h);if(vals[h].real)anyReal=true;
+    if(best===null||vals[h].v<best.v)best={h:h,v:vals[h].v};if(worst===null||vals[h].v>worst.v)worst={h:h,v:vals[h].v};}}
+  if(selHour===null&&worst)selHour=worst.h;
+  for(h=6;h<=22;h++){(function(h){
+    var b=el("button","b"),x=vals[h];b.type="button";b.id="bar-"+h;
+    if(!x){b.className="b off";b.style.height="0";b.disabled=true;b.setAttribute("aria-label",fmtH(h)+", closed");}
+    else{b.style.height=Math.round(Math.max(1,Math.min(4,x.v))/4*100)+"%";
+      var isNow=selDay===now.dow&&h===now.h&&isOpen(now);
+      if(isNow&&liveNow.length){b.style.height=Math.round(Math.max(1,Math.min(4,avg(liveNow)))/4*100)+"%";b.className="b live";}
+      else if(h===selHour)b.className="b sel";else if(isNow)b.className="b now";
+      b.setAttribute("aria-label",fmtH(h)+", "+LEVELS[lvlOf(x.v)]);
+      b.addEventListener("click",function(){selHour=h;drawBars();});}
+    box.appendChild(b);
+    ticks.appendChild(el("span","",h%3===0?(h%12||12)+(h>=12?"p":"a"):""));
+  })(h);}
+  var rd=$("barRead");rd.textContent="";
+  if(selHour!==null&&vals[selHour]){var u=lvlOf(vals[selHour].v),isCur=selDay===now.dow&&selHour===now.h&&isOpen(now);
+    if(isCur&&liveNow.length){var ll=lvlOf(avg(liveNow));rd.appendChild(el("b","","Live: "));
+      rd.appendChild(document.createTextNode(LEVELS[ll].toLowerCase()+(ll>u?", busier than usual":ll<u?", quieter than usual":", about usual")));}
+    else{rd.appendChild(el("b","",DAYS[selDay]+" "+fmtH(selHour)+": "));rd.appendChild(document.createTextNode("usually "+USUAL[u]));}}
+  $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
+  var q=$("quiet");q.textContent="";
+  [["Quietest",best],["Busiest",worst]].forEach(function(x){if(!x[1])return;var d=el("span","",x[0]+" ");d.appendChild(el("b","",fmtH(x[1].h)));q.appendChild(d);});
+  Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
+    t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
+}
+
+function drawSay(now){
+  var open=isOpen(now),ok=(open&&canWrite)||practiceOn,msg=$("sayMsg");
+  $("sayBody").hidden=!open&&!practiceOn;$("sayCard").hidden=!open&&!practiceOn;$("closedLine").hidden=open||practiceOn;
+  Array.prototype.forEach.call($("levels").children,function(b){b.disabled=!ok;});
+  $("practiceBtn").hidden=open&&canWrite;
+  $("practiceBtn").textContent=practiceOn?"End demo":"See a demo";
+  $("syncNote").hidden=!open||!$("syncNote").textContent;
+}
+
+function drawAll(){var now=chi(Date.now());drawLive(now);drawHours(now);drawSay(now);}
+
+/* ---------- controls ---------- */
+AREAS.forEach(function(a){var b=el("button","chip",a[1]);b.type="button";b.id="area-"+a[0];b.setAttribute("aria-pressed",String(a[0]===area));
+  b.addEventListener("click",function(){area=a[0];Array.prototype.forEach.call($("chips").children,function(c){c.setAttribute("aria-pressed",String(c===b));});});
+  $("chips").appendChild(b);});
+[1,2,3,4].forEach(function(l){var b=el("button","lv",LEVELS[l]);b.type="button";b.id="level-"+l;b.style.setProperty("--lc","var(--l"+l+")");
+  b.addEventListener("click",function(){say(l);});$("levels").appendChild(b);});
+[1,2,3,4,5,6,0].forEach(function(d){var b=el("button","day"+(d===1||d===6?" first":"")+(d===5||d===0?" last":""));b.type="button";b.id="day-"+d;b.dataset.d=String(d);
+  b.style.gridColumn=String(d===6?7:d===0?8:d);b.appendChild(el("span","",DAYS[d]));
+  b.addEventListener("click",function(){selDay=d;selHour=null;drawBars();});$("tabs").appendChild(b);});
+function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["weights",4,2],["cardio",3,9],["courts",2,14],["pool",1,31],["all",3,6],["weights",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}$("sayMsg").textContent=practiceOn?"Demo with sample check-ins. Nothing gets saved.":"";drawAll();}
+$("practiceBtn").addEventListener("click",toggleDemo);$("demoBtn2").addEventListener("click",toggleDemo);
+
+var busy=false;
+function note(s){var n=$("syncNote");n.textContent=s;n.hidden=!s||!isOpen(chi(Date.now()));}
+function say(l){
+  var msg=$("sayMsg"),r={a:area,l:l,t:Date.now()};
+  if(practiceOn){practice.push(r);msg.textContent="Demo: "+AREA_NAME[area]+", "+LEVELS[l];drawAll();return;}
+  if(busy||!isOpen(chi(Date.now())))return;
+  var wait=COOLDOWN-(Date.now()-lastTap(area));
+  if(wait>0){msg.textContent="Already got yours. Again in "+Math.ceil(wait/MIN)+" min.";return;}
+  if(mode!=="db"){shared.push(r);saveLocal();markTap(area);msg.textContent="Thanks!";drawAll();drawBars();return;}
+  busy=true;msg.textContent="Saving…";
+  dbRef.collection("reports").add(r).then(function(){markTap(area);msg.textContent="Thanks!";})
+  .catch(function(e){
+    if(e&&e.code==="invalid_argument"){canWrite=false;msg.textContent="Check-ins aren't open yet.";drawAll();}
+    else if(e&&e.code==="quota_exceeded")msg.textContent="Check-ins are full. Tell Sergio.";
+    else msg.textContent="Didn't save. Check your connection and tap again.";})
+  .then(function(){busy=false;});
+}
+
+/* ---------- start ---------- */
+drawAll();drawBars();
+setInterval(function(){drawAll();drawBars();},MIN);
+(async function(){
+  var db=null;
+  try{db=window.claude&&window.claude.use?await window.claude.use("db"):null;}catch(e){db=null;}
+  if(!db){mode="local";shared=loadLocal();note("For now, check-ins save on this device only.");drawAll();drawBars();return;}
+  dbRef=db;mode="db";
+  var slow=setTimeout(function(){note("Can't reach check-ins yet. This may be out of date.");},10000);
+  db.collection("reports").orderBy("t","desc").limit(1000).onSnapshot(function(snap){
+    shared=snap.docs.map(function(d){return clean(d.data());}).filter(Boolean);
+    if(!snap.metadata.fromCache){clearTimeout(slow);note("");}
+    drawAll();drawBars();
+  },function(){clearTimeout(slow);note("Can't reach check-ins right now.");});
+})();
+})();
+</script>
+</body>
+</html>
