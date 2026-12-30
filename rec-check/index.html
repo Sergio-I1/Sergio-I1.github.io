@@ -112,12 +112,17 @@ a,a.small{color:var(--accent);font-weight:600}
 .sum{font-size:1rem}
 .sum b{font-weight:700}
 .parts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.part{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.part{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0 7px}
 .lvl{font-weight:700;text-align:center;padding:7px 4px;border-radius:4px;background:var(--lc);color:#fff}
 .lvl.p2{color:#1F1A1A}
 .part .nm{font-weight:700;font-size:1.05rem}
 .part .hrs2{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
 .part .nowtag{font-size:.75rem;font-weight:700;border:1px solid var(--ink);border-radius:3px;padding:1px 6px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.hc{border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:4px;padding:4px 7px;display:flex;flex-direction:column;line-height:1.2}
+.hc b{font-weight:700;font-variant-numeric:tabular-nums}
+.hc span{font-size:.8rem;color:var(--muted)}
+.hc.now{border-color:var(--ink);border-left-color:var(--lc);box-shadow:0 0 0 1px var(--ink)}
 .ribbon{display:flex;gap:2px}
 .ribbon i{flex:1;height:14px;background:var(--lc)}
 .ribbon i:first-child{border-radius:3px 0 0 3px}.ribbon i:last-child{border-radius:0 3px 3px 0}
@@ -128,11 +133,7 @@ a,a.small{color:var(--accent);font-weight:600}
   <div class="days" id="tabs"></div>
   <p class="sum" id="barRead" aria-live="polite"></p>
   <div class="parts" id="bars"></div>
-  <div>
-    <div class="ribbon" id="ribbon" role="img" aria-label="Strip showing each open hour colored by how busy it is."></div>
-    <div class="rlab" id="rlab" aria-hidden="true"></div>
-  </div>
-  <p class="small">Tap a day to switch. Green is empty, gold is not bad, orange is busy, red is packed.</p>
+  <p class="small">Tap a day to switch.</p>
 </section>
 
 <style>
@@ -278,9 +279,9 @@ function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" 
 var PARTS=[["Early",0,9],["Morning",9,12],["Afternoon",12,16],["Evening",16,20],["Night",20,24]];
 function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):fmtH(a)+" – "+fmtH(b%24);}
 function drawBars(){
-  var box=$("bars"),rib=$("ribbon"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
+  var box=$("bars"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
   var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
-  box.textContent="";rib.textContent="";
+  box.textContent="";
   for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
     if(x.real)anyReal=true;if(isNow&&liveNow.length)x={v:avg(liveNow),real:true};
     var v=Math.max(1,Math.min(4,x.v));list.push({h:h,v:v,now:isNow});mx=Math.max(mx,v);mn=Math.min(mn,v);}
@@ -289,10 +290,9 @@ function drawBars(){
     var row=el("div","part"),tag=el("span","lvl p"+lv,LEVELS[lv]),mid=el("div");tag.style.setProperty("--lc","var(--l"+lv+")");
     mid.appendChild(el("div","nm",P[0]));mid.appendChild(el("div","hrs2",rng(a,b2)));
     row.appendChild(tag);row.appendChild(mid);
-    row.appendChild(mine.some(function(r){return r.now;})?el("span","nowtag","Now"):el("span"));box.appendChild(row);});
-  list.forEach(function(r){var c=el("i");c.style.setProperty("--lc","var(--l"+lvlOf(r.v)+")");c.title=fmtH(r.h)+": "+LEVELS[lvlOf(r.v)];rib.appendChild(c);});
-  var lab=$("rlab");lab.textContent="";
-  if(list.length){[hrs[0],Math.round((hrs[0]+hrs[1])/2),hrs[1]].forEach(function(t){lab.appendChild(el("span","",fmtH(t%24)));});}
+    row.appendChild(mine.some(function(r){return r.now;})?el("span","nowtag","Now"):el("span"));box.appendChild(row);
+    var hg=el("div","hgrid");mine.forEach(function(r){var c=el("div","hc"+(r.now?" now":"")),l=lvlOf(r.v);c.style.setProperty("--lc","var(--l"+l+")");
+      c.appendChild(el("b","",fmtH(r.h)));c.appendChild(el("span","",LEVELS[l]));hg.appendChild(c);});box.appendChild(hg);});
   var rd=$("barRead");rd.textContent="";
   if(list.length){var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;});
     rd.appendChild(el("b","",LONG[selDay]+": "));
