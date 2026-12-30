@@ -111,29 +111,33 @@ a,a.small{color:var(--accent);font-weight:600}
 .day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .sum{font-size:1rem}
 .sum b{font-weight:700}
-.parts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.part{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0 7px}
-.lvl{font-weight:700;text-align:center;padding:7px 4px;border-radius:4px;background:var(--lc);color:#fff}
+.pick{display:flex;align-items:center;gap:10px;min-height:34px}
+.pick b{font-family:var(--display);font-size:1.7rem;line-height:1;letter-spacing:.02em}
+.lvl{font-weight:700;padding:4px 12px;border-radius:4px;background:var(--lc);color:#fff}
 .lvl.p2{color:#1F1A1A}
-.part .nm{font-weight:700;font-size:1.05rem}
-.part .hrs2{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
-.part .nowtag{font-size:.75rem;font-weight:700;border:1px solid var(--ink);border-radius:3px;padding:1px 6px}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;padding:0 0 10px;border-bottom:1px solid var(--line)}
-.hc{border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:4px;padding:4px 7px;display:flex;flex-direction:column;line-height:1.2}
-.hc b{font-weight:700;font-variant-numeric:tabular-nums}
-.hc span{font-size:.8rem;color:var(--muted)}
-.hc.now{border-color:var(--ink);border-left-color:var(--lc);box-shadow:0 0 0 1px var(--ink)}
-.ribbon{display:flex;gap:2px}
-.ribbon i{flex:1;height:14px;background:var(--lc)}
-.ribbon i:first-child{border-radius:3px 0 0 3px}.ribbon i:last-child{border-radius:0 3px 3px 0}
-.rlab{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
+.chart{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 8px}
+.yax{display:grid;grid-template-rows:repeat(4,1fr);height:180px;font-size:.78rem;font-weight:600;color:var(--muted);text-align:right}
+.yax span{align-self:center}
+.plot{position:relative;height:180px;border-bottom:2px solid var(--ink);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:100% 25%}
+.cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:4px;padding:0 2px}
+.cols button{flex:1;min-width:0;border:0;padding:0;background:var(--lc);border-radius:5px 5px 0 0;cursor:pointer;opacity:.8}
+.cols button:hover{opacity:1}
+.cols button.sel{opacity:1;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.xax{grid-column:2;display:flex;gap:4px;padding:5px 2px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.xax span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
+.xax .on{font-weight:700}
 </style>
 <section class="card">
   <div class="row"><h2>Popular times</h2><span class="small" id="barsTag"></span></div>
   <div class="days" id="tabs"></div>
-  <p class="sum" id="barRead" aria-live="polite"></p>
-  <div class="parts" id="bars"></div>
-  <p class="small">Tap a day to switch.</p>
+  <p class="sum" id="barRead"></p>
+  <div class="pick" id="pick" aria-live="polite"></div>
+  <div class="chart">
+    <div class="yax" aria-hidden="true"><span>Packed</span><span>Busy</span><span>Not bad</span><span>Empty</span></div>
+    <div class="plot"><div class="cols" id="bars"></div></div>
+    <div class="xax" id="xax" aria-hidden="true"></div>
+  </div>
+  <p class="small">Tap a day or a bar.</p>
 </section>
 
 <style>
@@ -276,27 +280,25 @@ function span(list,pick){ /* first run of hours that pass pick, as "4 – 7 PM" 
   if(st===null)return "";var e=en+1;
   return (st>=12)===(e>=12&&e<24)?(st%12||12)+" – "+fmtH(e%24):fmtH(st)+" – "+fmtH(e%24);
 }
-var PARTS=[["Early",0,9],["Morning",9,12],["Afternoon",12,16],["Evening",16,20],["Night",20,24]];
-function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):fmtH(a)+" – "+fmtH(b%24);}
 function drawBars(){
-  var box=$("bars"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[],mx=0,mn=9;
+  var box=$("bars"),xax=$("xax"),g=grid(),now=chi(Date.now()),h,anyReal=false,hrs=dayHours(selDay,now),list=[];
   var liveNow=selDay===now.dow&&isOpen(now)?liveSet(now):[];
-  box.textContent="";
+  box.textContent="";xax.textContent="";
   for(h=hrs[0];h<hrs[1];h++){var x=valAt(g,selDay,h),isNow=selDay===now.dow&&h===now.h&&isOpen(now);
     if(x.real)anyReal=true;if(isNow&&liveNow.length)x={v:avg(liveNow),real:true};
-    var v=Math.max(1,Math.min(4,x.v));list.push({h:h,v:v,now:isNow});mx=Math.max(mx,v);mn=Math.min(mn,v);}
-  PARTS.forEach(function(P){var a=Math.max(P[1],hrs[0]),b2=Math.min(P[2],hrs[1]);if(b2<=a)return;
-    var mine=list.filter(function(r){return r.h>=a&&r.h<b2;}),lv=lvlOf(mine.reduce(function(t,r){return t+r.v;},0)/mine.length);
-    var row=el("div","part"),tag=el("span","lvl p"+lv,LEVELS[lv]),mid=el("div");tag.style.setProperty("--lc","var(--l"+lv+")");
-    mid.appendChild(el("div","nm",P[0]));mid.appendChild(el("div","hrs2",rng(a,b2)));
-    row.appendChild(tag);row.appendChild(mid);
-    row.appendChild(mine.some(function(r){return r.now;})?el("span","nowtag","Now"):el("span"));box.appendChild(row);
-    var hg=el("div","hgrid");mine.forEach(function(r){var c=el("div","hc"+(r.now?" now":"")),l=lvlOf(r.v);c.style.setProperty("--lc","var(--l"+l+")");
-      c.appendChild(el("b","",fmtH(r.h)));c.appendChild(el("span","",LEVELS[l]));hg.appendChild(c);});box.appendChild(hg);});
-  var rd=$("barRead");rd.textContent="";
-  if(list.length){var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;});
-    rd.appendChild(el("b","",LONG[selDay]+": "));
-    rd.appendChild(document.createTextNode("go around "+fmtH(best.h)+" for the most room. Busiest around "+fmtH(worst.h)+"."));}
+    list.push({h:h,v:Math.max(1,Math.min(4,x.v)),now:isNow});}
+  if(!list.length)return;
+  var best=list.reduce(function(a,r){return r.v<a.v?r:a;}),worst=list.reduce(function(a,r){return r.v>a.v?r:a;}),cur=list.filter(function(r){return r.now;})[0];
+  if(selHour===null||selHour<hrs[0]||selHour>=hrs[1])selHour=cur?cur.h:worst.h;
+  list.forEach(function(r,i){var b=el("button",r.h===selHour?"sel":""),lv=lvlOf(r.v);b.type="button";b.id="bar-"+r.h;
+    b.style.height=Math.round((r.v-0.5)/4*100)+"%";b.style.setProperty("--lc","var(--l"+lv+")");
+    b.setAttribute("aria-label",fmtH(r.h)+", "+LEVELS[lv]);b.addEventListener("click",function(){selHour=r.h;drawBars();});box.appendChild(b);
+    var near=Math.abs(r.h-selHour)===1&&(selHour-hrs[0])%2===1;xax.appendChild(el("span",r.h===selHour?"on":"",(r.h===selHour||(i%2===0&&!near))?(r.h%12||12)+(r.h>=12?"p":"a"):""));});
+  var s0=list.filter(function(r){return r.h===selHour;})[0],pk=$("pick"),l0=lvlOf(s0.v),tag=el("span","lvl p"+l0,LEVELS[l0]);pk.textContent="";
+  tag.style.setProperty("--lc","var(--l"+l0+")");pk.appendChild(el("b","",fmtH(s0.h)));pk.appendChild(tag);
+  if(s0.now)pk.appendChild(el("span","small","right now"));
+  var rd=$("barRead");rd.textContent="";rd.appendChild(el("b","",LONG[selDay]+": "));
+  rd.appendChild(document.createTextNode("most room around "+fmtH(best.h)+", busiest around "+fmtH(worst.h)+"."));
   $("barsTag").textContent=anyReal?"Based on check-ins":"Typical week (estimate)";
   Array.prototype.forEach.call($("tabs").children,function(t){var d=+t.dataset.d;
     t.classList.toggle("today",d===now.dow);t.setAttribute("aria-pressed",String(d===selDay));});
