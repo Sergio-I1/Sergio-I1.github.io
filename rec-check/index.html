@@ -191,14 +191,16 @@ details .days{margin-top:8px}
 .hrs li span:first-child{flex:none}
 .hrs li i{font-style:normal;color:var(--muted);font-size:.85rem;margin-left:8px}
 .hrs li span:last-child{text-align:right}
-.extra{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--line);padding-top:10px}
+.extra{border-top:1px solid var(--line);padding-top:8px}
+.extra>*+*{margin-top:4px}
 .extra h3{margin:8px 0 0;font-size:1rem;font-weight:700}
 .foot{text-align:center;padding:4px 8px}
 </style>
 <section class="card">
   <div class="row"><h2>Rec hours</h2><a class="small" href="https://www.campusrecreation.txst.edu/about-us/hours.html">Official hours</a></div>
   <ul class="hrs" id="hrs"></ul>
-  <div class="extra">
+  <details class="extra"><summary>See pool and climbing wall hours</summary>
+    <p class="small">These are tentative and could change.</p>
     <h3>Pool</h3>
     <p class="small">Spring semester, starting Jan 19</p>
     <ul class="hrs">
@@ -214,7 +216,7 @@ details .days{margin-top:8px}
       <li><span><b>Saturday</b></span><span class="shut">Closed</span></li>
       <li><span><b>Sunday</b></span><span>1 – 4 PM</span></li>
     </ul>
-  </div>
+  </details>
   <p class="small">Copied from Campus Recreation on Dec 30, 2026. Hours can change, so check the official page.</p>
 </section>
 
