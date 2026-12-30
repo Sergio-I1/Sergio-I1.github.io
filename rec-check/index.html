@@ -83,7 +83,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .week span{text-align:center;padding:5px 0;border-radius:10px;font-size:.82rem;font-weight:600;color:var(--muted);border:1px solid var(--glass-line)}
 .week span.on{background:var(--gold);border-color:var(--gold);color:#1F1A1A;font-weight:800;box-shadow:0 2px 8px rgba(172,145,85,.45)}
 .hoursline{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:.02em}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dayname{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,12.5vw,3.2rem);line-height:.9;text-transform:uppercase;letter-spacing:0;text-align:center;color:var(--accent);white-space:nowrap}
+.gauge{position:relative;width:100%;max-width:290px;margin:0 auto}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge path{fill:none;stroke-width:14;stroke-linecap:round}
+.g-track{stroke:var(--line)}
+.g-fill{stroke:var(--accent);stroke-dasharray:0 100;transition:stroke-dasharray .5s}
+.gword{position:absolute;left:0;right:0;bottom:0;text-align:center;font-family:var(--display);font-weight:700;font-size:2.6rem;line-height:1;text-transform:uppercase}
+.center{text-align:center}
 .tile{border:1px solid var(--line);border-radius:6px;padding:9px 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
 .tile .tl{font-size:.8rem;font-weight:700;line-height:1.2}
 .tile .tl em{display:block;font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -93,17 +101,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .lvl.none{background:var(--line);color:var(--ink)}
 @media (max-width:380px){.tiles{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="card" aria-live="polite">
-  <div class="row"><h2 id="todayH">Today at the Rec</h2><span class="pill" id="openNote"></span></div>
-  <div class="week" id="week" aria-hidden="true"></div>
-  <p class="hoursline" id="lvlNote"></p>
+<section class="card hero" aria-live="polite">
+  <div class="row"><span class="small" id="hoursNote"></span><span class="pill" id="openNote"></span></div>
+  <h1 class="dayname" id="todayH"></h1>
+  <div class="gauge" id="gauge">
+    <svg viewBox="0 0 200 112" aria-hidden="true"><path class="g-track" d="M20 100 A80 80 0 0 1 180 100"/><path class="g-fill" id="gFill" pathLength="100" d="M20 100 A80 80 0 0 1 180 100"/></svg>
+    <div class="gword" id="nowWord"></div>
+  </div>
+  <p class="small center" id="lvlNote"></p>
   <div class="tiles" id="tiles">
     <div class="tile" id="tPast"></div>
-    <div class="tile" id="tNow"></div>
     <div class="tile pred" id="tNext"></div>
   </div>
-  <div class="zones" id="areas"></div>
-  <p class="small" id="closedLine" hidden>Check-ins open when the Rec does. <button class="linkbtn" id="demoBtn2" type="button">See a demo</button></p>
+  <p class="small center" id="closedLine" hidden>Check-ins open when the Rec does. <button class="linkbtn" id="demoBtn2" type="button">See a demo</button></p>
 </section>
 
 <style>
@@ -121,7 +131,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 <section class="card" id="sayCard">
   <div class="row"><h2>There now? Check in</h2><span class="small">Anonymous, one tap</span></div>
   <div class="say-body" id="sayBody">
-    <div class="seg" id="chips"></div>
     <div class="levels" id="levels"></div>
   </div>
   <div class="row"><span class="small" id="sayMsg" role="status"></span><button class="linkbtn small" id="practiceBtn" type="button" hidden>See a demo</button></div>
@@ -183,6 +192,11 @@ details .days{margin-top:8px}
   <p class="small">Pool and climbing wall keep their own hours. Checked Dec 26, 2026.</p>
 </section>
 
+<section class="card" id="themeCard">
+  <div class="row"><h2>Theme</h2><span class="small">Saved on this device</span></div>
+  <div class="seg" id="looks"></div>
+</section>
+
 <footer class="foot small">
   Idea from Sergio Ibarra. Built with Claude.<br>
   Student project. Not run by Texas State or Campus Recreation.
@@ -204,6 +218,20 @@ details .days{margin-top:8px}
 .cols button.pred{background:repeating-linear-gradient(135deg,var(--lc) 0 5px,color-mix(in srgb,var(--lc) 40%,transparent) 5px 9px)}
 .plot{border-bottom-color:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pill{border-radius:999px;padding:3px 12px}
+/* themes: "glass" is the default above and follows light/dark; the rest are fixed worlds */
+:root[data-look="clean"]{--bg:#F4F5F7;--paper:#fff;--ink:#1D2330;--muted:#667085;--line:#E4E7EC;--accent:#2F5D8A;--gold:#9DBBDD;--glass:#fff;--glass-line:#E4E7EC;--l1:#2E8B57;--l2:#B8902A;--l3:#D0661F;--l4:#B3261E;color-scheme:light}
+:root[data-look="night"]{--bg:#0A0A0B;--paper:#151517;--ink:#F3F3F1;--muted:#9A9A9F;--line:#2B2B30;--accent:#C8F560;--gold:#C8F560;--glass:#151517;--glass-line:#2B2B30;--l1:#5FE39A;--l2:#F2D34B;--l3:#FF9A3D;--l4:#FF5A5A;color-scheme:dark}
+:root[data-look="sunset"]{--bg:#7A2238;--paper:#7A2238;--ink:#fff;--muted:rgba(255,255,255,.8);--line:rgba(255,255,255,.28);--accent:#FFE3C2;--gold:#FFE3C2;--glass:rgba(255,255,255,.16);--glass-line:rgba(255,255,255,.38);--l1:#8CF0B8;--l2:#FFE27A;--l3:#FFC08A;--l4:#FF8F8F;color-scheme:dark}
+:root[data-look="clean"] body::before,:root[data-look="night"] body::before,:root[data-look="sunset"] body::before{display:none}
+:root[data-look="clean"] .card,:root[data-look="night"] .card{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+:root[data-look="clean"] .top{background:#1D2330;border-bottom-color:#9DBBDD;box-shadow:none}
+:root[data-look="night"] .top{background:#0A0A0B;border-bottom-color:#C8F560;box-shadow:none}
+:root[data-look="night"] .top b{color:#C8F560}
+:root[data-look="sunset"] body{background:linear-gradient(165deg,#6B1D33 0%,#B8443F 50%,#EE9B57 100%) fixed}
+:root[data-look="sunset"] .top{background:rgba(60,12,25,.45);border-bottom-color:#FFE3C2;box-shadow:none}
+:root[data-look="night"] .lvl,:root[data-look="sunset"] .lvl,:root[data-look="night"] .chip[aria-pressed="true"],:root[data-look="sunset"] .chip[aria-pressed="true"]{color:#141111}
+:root[data-look="night"] .lvl.none,:root[data-look="sunset"] .lvl.none{color:var(--ink)}
+:root[data-look="sunset"] .tile.pred,:root[data-look="night"] .tile.pred{background:var(--glass)}
 .cols .slot{flex:1;min-width:0}
 .cols button.nodata{background:var(--line);background-image:none;opacity:1}
 .cols button.cur{opacity:1;animation:breathe 2.4s ease-in-out infinite}
@@ -302,27 +330,21 @@ function liveSet(now){var t=Date.now();if(!(isOpen(now)||practiceOn))return [];
   return (practiceOn?practice:shared).filter(function(r){return t-r.t<WINDOW&&t-r.t>-5*MIN;});}
 function segs(cls,lv){var w=el("div",cls);w.style.setProperty("--lc","var(--l"+(lv||1)+")");for(var i=0;i<4;i++)w.appendChild(el("i",i<lv?"on":""));return w;}
 function drawLive(now){
-  var open=isOpen(now),h=hoursFor(now.ymd,now.dow),recent=liveSet(now),nx=nextOpen(now),pill=$("openNote"),g=grid();
+  var open=isOpen(now),h=hoursFor(now.ymd,now.dow),recent=liveSet(now),nx=nextOpen(now),pill=$("openNote"),g=grid(),gf=$("gFill");
   pill.className="pill"+(open?"":" shut");pill.textContent=practiceOn?"Demo":open?"Open":"Closed";
-  $("lvlNote").textContent=open?fmtH(h[0])+" – "+fmtH(h[1]):nx?"Opens "+nx:"Closed";
-  $("tiles").hidden=!open;
-  if(open){
-    var uNow=valAt(g,now.dow,now.h).v,ph=pastHour(now);
-    if(now.h-1>=h[0]){var up=valAt(g,now.dow,now.h-1).v;
-      tile("tPast","Past hour",rng(now.h-1,now.h),lvlOf(ph.n?ph.v:up),ph.n?ph.n+(ph.n===1?" check-in":" check-ins"):"No check-ins, so this is the usual level");}
-    else tile("tPast","Past hour","",0,"Just opened");
-    tile("tNow","Right now",fmtH(now.h).replace(" ",":"+("0"+now.min).slice(-2)+" "),lvlOf(recent.length?avg(recent):uNow),
-      recent.length?recent.length+(recent.length===1?" check-in":" check-ins")+", last 45 min":"No check-ins yet, usual level");
-    if(now.h+1<h[1]){var un=valAt(g,now.dow,now.h+1).v,pv=un+(recent.length?(avg(recent)-uNow)*0.5:0);
-      tile("tNext","Next hour",rng(now.h+1,now.h+2),lvlOf(pv),"Prediction");}
-    else tile("tNext","Next hour","",0,"Closes at "+fmtH(h[1]));
-  }
-  var box=$("areas"),zs=recent.filter(function(r){return r.a!=="all";});box.textContent="";box.hidden=!open||!zs.length;
-  if(open&&zs.length)AREAS.slice(1).forEach(function(a){
-    var mine=recent.filter(function(r){return r.a===a[0];}),zl=mine.length?lvlOf(avg(mine)):0;
-    box.appendChild(el("span","zn",a[1]));box.appendChild(segs("zb",zl));
-    box.appendChild(el("span","zw"+(zl?"":" none"),zl?LEVELS[zl]:"No check-in"));
-    box.appendChild(el("span","za",zl?ago(Math.max.apply(null,mine.map(function(r){return r.t;}))):""));});
+  $("todayH").textContent=LONG[now.dow].slice(0,-1);
+  $("hoursNote").textContent=open?"Open "+fmtH(h[0])+" – "+fmtH(h[1]):"";
+  $("tiles").hidden=!open;$("gauge").hidden=false;
+  if(!open){gf.style.strokeDasharray="0 100";$("nowWord").textContent="Closed";$("lvlNote").textContent=nx?"Opens "+nx:"Next opening not posted yet";return;}
+  var uNow=valAt(g,now.dow,now.h).v,v=recent.length?avg(recent):uNow,lv=lvlOf(v),ph=pastHour(now);
+  gf.style.strokeDasharray=Math.round(Math.max(1,Math.min(4,v))*25)+" 100";gf.style.stroke="var(--l"+lv+")";
+  $("nowWord").textContent=LEVELS[lv];
+  $("lvlNote").textContent="Right now · "+(recent.length?recent.length+(recent.length===1?" check-in":" check-ins")+" in the last 45 min":"no check-ins yet, this is the usual level");
+  if(now.h-1>=h[0]){var up=valAt(g,now.dow,now.h-1).v;
+    tile("tPast","Past hour",rng(now.h-1,now.h),lvlOf(ph.n?ph.v:up),ph.n?ph.n+(ph.n===1?" check-in":" check-ins"):"No check-ins, usual level");}
+  else tile("tPast","Past hour","",0,"Just opened");
+  if(now.h+1<h[1]){var un=valAt(g,now.dow,now.h+1).v;tile("tNext","Next hour",rng(now.h+1,now.h+2),lvlOf(un+(recent.length?(avg(recent)-uNow)*0.5:0)),"Prediction");}
+  else tile("tNext","Next hour","",0,"Closes at "+fmtH(h[1]));
 }
 
 function drawHours(now){
@@ -344,8 +366,6 @@ function rng(a,b){return (a>=12)===(b>=12&&b<24)?(a%12||12)+" – "+fmtH(b%24):f
 function drawBars(){
   var box=$("bars"),xax=$("xax"),g=grid(),now=nowC(),open=isOpen(now),hrs=hoursFor(now.ymd,now.dow),recent=liveSet(now);
   $("chartCard").hidden=!open;
-  Array.prototype.forEach.call($("week").children,function(c,i){c.className=[1,2,3,4,5,6,0][i]===now.dow?"on":"";});
-  $("todayH").textContent=LONG[now.dow].slice(0,-1)+" at the Rec";
   if(!open)return;
   box.textContent="";xax.textContent="";
   var byHour={};shared.forEach(function(r){var c=chi(r.t);if(c.ymd===now.ymd)(byHour[c.h]=byHour[c.h]||[]).push(r);});
@@ -385,20 +405,18 @@ function drawSay(now){
 function drawAll(){var now=nowC();drawLive(now);drawHours(now);drawSay(now);}
 
 /* ---------- controls ---------- */
-AREAS.forEach(function(a){var b=el("button","chip",a[1]);b.type="button";b.id="area-"+a[0];b.setAttribute("aria-pressed",String(a[0]===area));
-  b.addEventListener("click",function(){area=a[0];Array.prototype.forEach.call($("chips").children,function(c){c.setAttribute("aria-pressed",String(c===b));});});
-  $("chips").appendChild(b);});
+
 [1,2,3,4].forEach(function(l){var b=el("button","lv",LEVELS[l]);b.type="button";b.id="level-"+l;b.style.setProperty("--lc","var(--l"+l+")");
   b.addEventListener("click",function(){say(l);});$("levels").appendChild(b);});
-["M","T","W","T","F","S","S"].forEach(function(x){$("week").appendChild(el("span","",x));});
-function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["weights",4,2],["cardio",3,9],["courts",2,14],["pool",1,31],["all",3,6],["weights",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}selDay=nowC().dow;selHour=null;$("sayMsg").textContent=practiceOn?"Demo: pretend it is Wednesday, 5:20 PM. Nothing gets saved.":"";drawAll();drawBars();}
+
+function toggleDemo(){practiceOn=!practiceOn;practice=[];if(practiceOn){var t0=Date.now();[["all",3,2],["all",4,5],["all",3,9],["all",3,14],["all",2,31],["all",3,6],["all",3,11]].forEach(function(x){practice.push({a:x[0],l:x[1],t:t0-x[2]*MIN});});}selDay=nowC().dow;selHour=null;$("sayMsg").textContent=practiceOn?"Demo: pretend it is Wednesday, 5:20 PM. Nothing gets saved.":"";drawAll();drawBars();}
 $("practiceBtn").addEventListener("click",toggleDemo);$("demoBtn2").addEventListener("click",toggleDemo);
 
 var busy=false;
 function note(s){var n=$("syncNote");n.textContent=s;n.hidden=!s||!isOpen(chi(Date.now()));}
 function say(l){
   var msg=$("sayMsg"),r={a:area,l:l,t:Date.now()};
-  if(practiceOn){practice.push(r);msg.textContent="Demo: "+AREA_NAME[area]+", "+LEVELS[l];drawAll();return;}
+  if(practiceOn){practice.push(r);msg.textContent="Demo: marked "+LEVELS[l];drawAll();drawBars();return;}
   if(busy||!isOpen(chi(Date.now())))return;
   var wait=COOLDOWN-(Date.now()-lastTap(area));
   if(wait>0){msg.textContent="Already got yours. Again in "+Math.ceil(wait/MIN)+" min.";return;}
@@ -411,6 +429,15 @@ function say(l){
     else msg.textContent="Didn't save. Check your connection and tap again.";})
   .then(function(){busy=false;});
 }
+
+/* theme picker */
+var look="glass";try{look=localStorage.getItem("reccheck.look")||"glass";}catch(e){}
+function setLook(k){look=k;if(k==="glass")document.documentElement.removeAttribute("data-look");else document.documentElement.setAttribute("data-look",k);
+  try{localStorage.setItem("reccheck.look",k);}catch(e){}
+  Array.prototype.forEach.call($("looks").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.k===k));});}
+[["glass","Glass"],["clean","Clean"],["night","Night"],["sunset","Sunset"]].forEach(function(x){var b=el("button","chip",x[1]);b.type="button";b.id="look-"+x[0];b.dataset.k=x[0];
+  b.addEventListener("click",function(){setLook(x[0]);});$("looks").appendChild(b);});
+setLook(look);
 
 /* ---------- start ---------- */
 drawAll();drawBars();
