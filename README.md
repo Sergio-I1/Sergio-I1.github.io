@@ -6,3 +6,4 @@ Site root for app links.
 - `.nojekyll` makes GitHub Pages serve the `.well-known` folder.
 - The home page forwards to Zone Hunt.
 - `rec-check/` shows how busy the Texas State Student Rec Center is. Check-ins save on each device until a shared backend is added.
+- `san-marcos/` is a draft field guide to things to do in San Marcos (hidden from search engines). Idea from Sergio Ibarra. Built with Claude.
