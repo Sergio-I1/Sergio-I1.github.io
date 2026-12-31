@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Things to do in San Marcos</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A field guide to things to do in San Marcos, Texas. A glossy tilting sketch map of the river and downtown sits above a numbered list of 29 spots, each with a small drawing, a short note and a link to open it in Maps. Filter by river, outdoors, food, culture, shopping, free things and day trips, save places to a list, or let the surprise button pick. A college town city guide and bucket list.">
+<meta name="claude:search" content="A field guide to things to do in San Marcos, Texas. A glossy tilting sketch map of the river and downtown sits above a numbered list of 31 spots, each with a small drawing, a short note and a link to open it in Maps. Filter by river, outdoors, food, culture, shopping, free things and day trips, save places to a list, or let the surprise button pick. A college town city guide and bucket list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,9 @@ h1 i{color:var(--blue)}
 .surprise{border:2px solid var(--ink);background:var(--pop);color:#1a0d09;font-weight:700;padding:12px 22px;border-radius:6px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);min-height:48px}
 .surprise:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .stats{display:flex;gap:22px;margin-top:22px;color:var(--mute);font-size:14px}
+.stats button{border:0;background:none;padding:6px 8px;margin:-6px -8px;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}.stats button:hover{text-decoration:underline;text-underline-offset:4px;background:rgba(255,255,255,.4)}.stats button:active{transform:translateY(1px)}
 .stats b{display:block;font:italic 400 38px/1 var(--disp);color:var(--blue)}
 </style>
-<div class="looks" role="group" aria-label="Compare drafts"><button type="button" data-d="H">Painted map</button><button type="button" data-d="I">Toy map</button></div>
 <div class="wrap">
 <section class="top">
   <div>
@@ -43,7 +43,7 @@ h1 i{color:var(--blue)}
     <h1>San Marcos, <i>Texas</i></h1>
     <p class="lede">The river stays around 72 degrees all year. Tap a picture on the map, or a card below.</p>
     <button class="surprise" id="surprise" type="button">Pick one for me</button>
-    <div class="stats"><div><b id="s-all">0</b>things to do</div><div><b id="s-free">0</b>cost nothing</div><div><b id="s-saved">0</b>on your list</div></div>
+    <div class="stats"><button type="button" data-f="0"><b id="s-all">0</b>things to do</button><button type="button" data-f="1"><b id="s-free">0</b>cost nothing</button><button type="button" data-f="-1"><b id="s-saved">0</b>on your list</button></div>
   </div>
 
 <style>
@@ -154,11 +154,15 @@ footer{margin-top:34px;padding-bottom:70px;color:var(--mute);font-size:13px;bord
   .guide{grid-template-columns:1fr 1fr;gap:14px 12px}.row .nm{font-size:20px}.cardw .row .tx{padding:8px 10px 46px}.row .ft{font-size:13px}.row .fr{font-size:12px;padding:2px 8px;right:6px;top:6px}.ibtn.ci{right:7px;bottom:7px}
   .near .gt button{padding:0 8px;font-size:12.5px}.looks{left:6px;right:6px;transform:none;bottom:8px}.looks button{padding:0 11px}.btn{flex:0 1 auto}
 }
+.spot .btn.save{background:#ffd23f;border-color:#ffd23f;color:#111}.spot .btn.save[aria-pressed="true"]{background:#fff;border-color:#ffd23f;color:#111}
+a.site{color:inherit;text-decoration:none}a.site .nl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}a.site small{display:inline-block;font:500 14px/1.3 var(--body);letter-spacing:0;opacity:.92}a.site:hover small{text-decoration:underline}
+.near>div.gal{position:static;inset:auto;width:auto;min-width:0;gap:0;padding:0;margin:0;flex:1;min-height:270px;display:flex;flex-direction:column;background:#fff;color:#111}.gal .tr{position:static;flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 8px}.gal figure{margin:0;flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;min-height:230px}.gal figure:only-child{flex-basis:100%}.gal img{flex:1;min-height:0;height:210px;width:100%;object-fit:cover;border-radius:10px;background:#dfe4ee}.pop .gal img{height:min(56vh,480px)}.gal figcaption{font-size:12.5px;padding:5px 2px;color:#4a463d}.gal figcaption a{color:inherit}.gal .more{margin:auto 0;padding:8px;font-size:15px;text-align:center;color:#111}.gal .tr+.more{margin:0}.gal .more .btn{margin-left:4px;color:#111;border-color:#111;background:#fff}
+.near .gt.stops{align-items:center;border-top:1px solid #dfe4ee}.gt.stops span{font-size:13px;color:#4a463d;padding:0 2px}
+@media (max-width:620px){a.site small{display:block;font-size:13px;margin-top:5px}}
 </style>
 <dialog id="pop" aria-label="Place details"></dialog>
 <footer>
-  <div>The pictures and the painted and toy maps were made with AI (Higgsfield), and none of them is a photo. The painted maps follow the real streets and river, but the small houses and many buildings on them are made up. In draft D they were matched to the real places, some using reference photos from Wikimedia Commons, but details can still be wrong. On the map, streets, water, parks and larger buildings are real, heights are partly estimated, and the little houses and trees are decoration. Pins are placed by hand from each address, so one can be a block or so off.</div>
-  <div>Details come from Visit San Marcos, Southern Living, Livability, Axios, KTSW 89.9 and Wikivoyage, read on December 29, 2026. Addresses, phone numbers and the "i" notes were read from Google Maps on December 30, 2026. Prices are rough estimates from December 31, 2026. Hours and prices change, so check a place's own site before you go.</div>
+  <div>The drawings and the map are AI made. Real photos are in each place's Photos tab, with credit. Pins, prices and hours are approximate (checked December 2026), so check a place's website before you go.</div>
   <div>Idea from Sergio Ibarra. Built with Claude.</div>
 </footer>
 </div>
@@ -179,7 +183,7 @@ const P = [
     blurb: "The classic San Marcos day. Rent a tube at City Park and drift downstream. The spring-fed water holds near 72 degrees in every season.",
     facts: ["About 90 minutes from City Park", "Tube rental at Lions Club, City Park"], q: "Lions Club Tube Rental San Marcos TX" },
   { id: "sewell", cat: "river", name: "Sewell Park", pin: [56, 31], short: "Sewell Park", free: true,
-    blurb: "The campus riverbank. Big lawns, a sand volleyball court, and a quick swim between classes.",
+    blurb: "The campus riverbank. Big lawns, two sand volleyball courts, and a quick swim between classes.",
     facts: ["On the Texas State campus", "Open to the public"], q: "Sewell Park San Marcos TX" },
   { id: "boats", cat: "river", name: "Glass-bottom boats", pin: [63, 17], short: "Glass boats",
     blurb: "Ride over Spring Lake and watch the springs bubble up through the floor of the boat. Texas State students guide the tours.",
@@ -199,6 +203,9 @@ const P = [
   { id: "walk", cat: "outdoor", name: "San Marcos River Walk", free: true,
     blurb: "A riverside trail through the woods that links the parks, the neighborhoods and campus.",
     facts: ["2.5 miles", "Starts at the Nature Center"], q: "San Marcos Nature Center TX" },
+  { id: "putt", cat: "outdoor", name: "Putt Pub mini golf", short: "Mini golf",
+    blurb: "Eighteen holes of outdoor mini golf with a bar, food trucks and yard games, close to downtown.",
+    facts: ["307 S. LBJ Dr", "Open late"], q: "Putt Pub 307 S LBJ Dr San Marcos TX" },
   { id: "cave", cat: "outdoor", name: "Wonder World Cave", pin: [11, 72], short: "Wonder World",
     blurb: "Walk down into a dry cave that an earthquake split open. It has drawn visitors since the late 1800s.",
     facts: ["1000 Prospect St", "Earthquake-formed cave"], q: "Wonder World Cave San Marcos TX", url: "https://wonderworldpark.com" },
@@ -211,6 +218,9 @@ const P = [
   { id: "curry", cat: "eat", name: "North Street Curry Shop", pin: [19, 31], short: "North St",
     blurb: "Order the curry sampler and mix dishes like butter chicken and saag paneer on one plate.",
     facts: ["216 North St"], q: "North Street Curry Shop San Marcos TX", url: "https://northsmtx.com" },
+  { id: "jos", cat: "eat", name: "Jo's Cafe",
+    blurb: "All-day breakfast and coffee in a little blue house, with tables outside under the oak trees.",
+    facts: ["310 Mary St", "Open 7 to 5"], q: "Jo's Cafe 310 Mary St San Marcos TX" },
   { id: "wake", cat: "eat", name: "Wake the Dead Coffee House",
     blurb: "A student coffee house a few minutes from campus with teas, food, live music, and seats inside and out.",
     facts: ["On Old Ranch Road", "Live music"], q: "Wake the Dead Coffee House San Marcos TX" },
@@ -280,10 +290,11 @@ const GEO = {
 };
 // Pins are placed by hand from each place's address, so one can be a block or so off.
 const WHERE = {
+  jos: [439, 445], putt: [506, 391],
   boats: [601, 542], paddle: [578, 516], sewell: [560, 480], float: [549, 460], rio: [561, 385], walk: [603, 372],
   square: [493, 427], root: [496, 436], lbj: [483, 428], mural: [479, 441], flea: [466, 421], palmers: [435, 429], curry: [446, 432],
   cave: [334, 377], wake: [333, 516], fresco: [679, 465], porch: [497, 431], art: [484, 424], vintage: [502, 447], market: [507, 416],
-  wimberley: [229, 612], middleton: [176, 530], canyon: [172, 432], gruene: [169, 322], purg: [264, 281], outlets: [377, 269], sky: [758, 289], caf: [779, 461], dam: [715, 616]
+  wimberley: [229, 583], middleton: [183, 514], canyon: [183, 426], gruene: [183, 322], purg: [274, 269], outlets: [405, 265], sky: [758, 289], caf: [768, 461], dam: [715, 583]
 };
 const ART = {
   float: '<rect width="64" height="64" fill="#bfe9f2"/><circle cx="50" cy="12" r="7" fill="#ffc53d"/><path d="M0 30 Q16 22 32 30 T64 30 V64 H0Z" fill="#12b5c9"/><path d="M0 46 Q16 38 32 46 T64 46 V64 H0Z" fill="#0a7fd0"/><circle cx="28" cy="36" r="11" fill="none" stroke="#f26b3a" stroke-width="6"/><circle cx="28" cy="28" r="4" fill="#111"/>',
@@ -328,7 +339,7 @@ R: "385,452 341,504 256,562;324,318 397,362 455,418;309,320 368,373 406,408;615,
 const FAR = { wimberley: 12, middleton: 9, canyon: 16, gruene: 14, purg: 2, outlets: 5, sky: 13, caf: 5, dam: 5 };
 
 const file = u => (window.INLINE && INLINE[u]) || u;
-let draft = "H"; try { draft = localStorage.getItem("smtx-draft8") || "H"; } catch (e) {} if (!["H", "I"].includes(draft)) draft = "H";
+let draft = "H";  if (!["H", "I"].includes(draft)) draft = "H";
 { const m = new URLSearchParams(location.search).get("map"); if (m === "toy") draft = "I"; if (m === "painted") draft = "H"; }
 const painted = () => "FGHI".includes(draft), mapFile = () => "maps/w" + ("GI".includes(draft) ? "g" : "f") + ".avif";
 const icon = p => { const e = document.createElement("span"); e.className = "ico"; e.innerHTML = '<svg viewBox="0 0 64 64" role="img" aria-label="Drawing of ' + p.name.replace(/"/g, "") + '">' + ART[p.id] + "</svg>"; return e; };
@@ -344,22 +355,25 @@ try { saved = new Set(JSON.parse(localStorage.getItem("smtx-saved") || "[]")); }
 const persist = () => { try { localStorage.setItem("smtx-saved", JSON.stringify([...saved])); } catch (e) {} };
 let filter = "all", current = "float";
 
+function nameLink(p) { // the name opens the official site, or a Google search when there isn't one
+  const web = INFO[p.id][2] || p.url, fb = /facebook/.test(web), a = el("a", "site"); a.target = "_blank"; a.rel = "noopener"; a.href = web || "https://www.google.com/search?q=" + encodeURIComponent(p.q);
+  a.append(el("span", "nl", p.name), document.createTextNode(" "), el("small", "", web ? "(click here for the " + (fb ? "Facebook page)" : "official website)") : "(click here to search Google)")); return a;
+}
 function show(id, scroll) {
   current = id;
   const p = P.find(x => x.id === id), s = $("spot");
   s.textContent = "";
   const pic = el("div", "pic"); pic.append(art(p, true));
   const body = el("div");
-  const h = el("h2"); h.append(el("i", "", num(p)), document.createTextNode(p.name));
+  const h = el("h2"); h.append(el("i", "", num(p)), nameLink(p));
   const ib = el("button", "ibtn", "i"), hr = el("div", "hrow"); ib.type = "button"; ib.setAttribute("aria-label", "More info about " + p.name); ib.onclick = () => openPop(id, true); hr.append(h, ib); body.append(el("div", "k", CATS[p.cat].name), hr, el("p", "", p.blurb));
   const facts = el("div", "facts");
   facts.append(el("span", "cost", COST[p.id][0]));
   p.facts.forEach(f => facts.append(el("span", "", f)));
   const acts = el("div", "acts");
-  const map = el("a", "btn go", "Google Maps"); map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q); map.target = "_blank"; map.rel = "noopener";
+  const map = el("a", "btn", "Google Maps"); map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q); map.target = "_blank"; map.rel = "noopener";
   const am = el("a", "btn", "Apple Maps"); am.href = "https://maps.apple.com/?q=" + encodeURIComponent(p.q); am.target = "_blank"; am.rel = "noopener"; acts.append(map, am);
-  if (p.url) { const w = el("a", "btn", "Website"); w.href = p.url; w.target = "_blank"; w.rel = "noopener"; acts.append(w); }
-  const on = saved.has(id), sv = el("button", "btn", on ? "On my list" : "Add to my list");
+  const on = saved.has(id), sv = el("button", "btn save", on ? "On my list" : "Add to my list");
   sv.type = "button"; sv.setAttribute("aria-pressed", on);
   sv.onclick = () => { saved.has(id) ? saved.delete(id) : saved.add(id); persist(); show(id); renderGrid(); };
   acts.append(sv);
@@ -396,6 +410,8 @@ function build() {
     c.onclick = () => { filter = f; renderGrid(); };
     $("chips").append(c);
   });
+  // The three counters press the matching tab (first, second, last), then bring the list into view
+  document.querySelectorAll(".stats button").forEach(b => { b.onclick = () => { [...$("chips").children].at(+b.dataset.f).click(); $("chips").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }; });
   $("s-all").textContent = P.length;
   $("s-free").textContent = P.filter(p => p.free).length;
 }
@@ -411,7 +427,7 @@ function openPop(id, info) {
   facts.append(el("span", "cost", COST[p.id][0])); p.facts.forEach(f => facts.append(el("span", "", f)));
   const photos = el("a", "btn go", "See real photos"); photos.href = "https://www.google.com/search?udm=2&q=" + encodeURIComponent(p.q || p.name + " San Marcos TX"); photos.target = "_blank"; photos.rel = "noopener";
   const bar = el("div", "popbar"), step = (t, l, n) => { const b = el("button", "btn", t); b.type = "button"; b.setAttribute("aria-label", l); b.onclick = () => { const q = list[(at + n + list.length) % list.length] || p; show(q.id); openPop(q.id); }; return b; }, shut = el("button", "btn", "Close"); shut.type = "button"; shut.onclick = () => d.close();
-  bar.append(step("←", "Previous place", -1), shut, step("→", "Next place", 1)); tx.append(el("div", "k", CATS[p.cat].name), el("h2", "", p.name), el("p", "", p.blurb), facts, el("div", "acts"), bar); const go = (t, h, c) => { const a = el("a", "btn" + (c || ""), t); a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; }; tx.querySelector(".acts").append(go("Google Maps", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q), " go"), go("Apple Maps", "https://maps.apple.com/?q=" + encodeURIComponent(p.q)), photos); photos.className = "btn"; const pv = el("div", "pv"); pv.append(art(p, true)); if (googleOK) { box.classList.add("gp"); pv.replaceChildren(panel(p, true)); }
+  bar.append(step("←", "Previous place", -1), shut, step("→", "Next place", 1)); tx.append(el("div", "k", CATS[p.cat].name), el("h2"), el("p", "", p.blurb), facts, el("div", "acts"), bar); tx.querySelector("h2").append(nameLink(p)); const go = (t, h, c) => { const a = el("a", "btn" + (c || ""), t); a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; }; tx.querySelector(".acts").append(go("Google Maps", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q), " go"), go("Apple Maps", "https://maps.apple.com/?q=" + encodeURIComponent(p.q)), photos); photos.className = "btn"; const pv = el("div", "pv"); pv.append(art(p, true)); if (googleOK) { box.classList.add("gp"); pv.replaceChildren(panel(p, true)); }
   const h2 = tx.querySelector("h2"), ib = el("button", "ibtn", "i"), hr = el("div", "hrow"), inf = infoBox(p), tog = v => { inf.hidden = !v; ib.setAttribute("aria-expanded", v); openInfo = v; }; ib.type = "button"; ib.setAttribute("aria-label", "More info"); ib.title = "More info"; ib.onclick = () => tog(inf.hidden); h2.replaceWith(hr); hr.append(h2, ib); facts.after(inf); tog(info === true || (d.open && openInfo)); d.onclose = () => { d.textContent = ""; };
   box.append(pv, tx); d.append(box); if (!d.open) d.showModal();
 }
@@ -424,20 +440,34 @@ let googleOK = !!window.GOOGLE || !/claude|anthropic/i.test(location.hostname + 
 document.addEventListener("securitypolicyviolation", e => { if (googleOK && /google/.test(e.blockedURI)) { googleOK = false; show(current); } });
 let gview = "street";
 // Where Street View opens for each place, and which way the camera faces. Every one was looked at on Dec 30, 2026. Places missing here have none that shows the right spot.
-const SV = { float: [29.8853, -97.9355, 330], sewell: [29.88799, -97.93399, 225], boats: [29.89425, -97.92991, 180], rio: [29.87846, -97.93394, 270], paddle: [29.89425, -97.92991, 90], dam: [29.94149, -97.90143, 310], purg: [29.8653, -97.96372, 270], walk: [29.87725, -97.92969, 270], cave: [29.87774, -97.95661, 90], sky: [29.76987, -97.77258, 45], root: [29.88362, -97.94039, 290], curry: [29.88322, -97.94545, 90], wake: [29.89163, -97.95667, 150], palmers: [29.88265, -97.9468, 40], fresco: [29.88652, -97.92211, 225], middleton: [29.93088, -98.07162, 180], square: [29.882765, -97.9417, 80], lbj: [29.882765, -97.9417, 285], porch: [29.8833, -97.94057, 5], art: [29.88265, -97.94156, 240], flea: [29.88207, -97.94339, 335], outlets: [29.82876, -97.98175, 180], wimberley: [30.00261, -98.09088, 45], gruene: [29.73836, -98.10437, 2] };
+const SV = { jos: [29.88427, -97.94613, 55], putt: [29.87925, -97.93917, 262], mural: [29.88361, -97.94085, 80], vintage: [29.88397, -97.9402, 262], float: [29.8853, -97.9355, 330], sewell: [29.88799, -97.93399, 225], boats: [29.89425, -97.92991, 180], rio: [29.87846, -97.93394, 270], paddle: [29.89425, -97.92991, 90], dam: [29.94149, -97.90143, 310], purg: [29.8653, -97.96372, 270], walk: [29.87725, -97.92969, 270], cave: [29.87774, -97.95661, 90], sky: [29.76987, -97.77258, 45], root: [29.88362, -97.94039, 290], curry: [29.88322, -97.94545, 90], wake: [29.89163, -97.95667, 150], palmers: [29.88265, -97.9468, 40], fresco: [29.88652, -97.92211, 225], middleton: [29.93088, -98.07162, 180], square: [29.882765, -97.9417, 80], lbj: [29.882765, -97.9417, 285], porch: [29.8833, -97.94057, 5], art: [29.88265, -97.94156, 240], flea: [29.88207, -97.94339, 335], outlets: [29.82876, -97.98175, 180], wimberley: [30.00261, -98.09088, 45], gruene: [29.73836, -98.10437, 2] };
+// Some places have more than one thing to look at. v: "sat" opens that stop from above.
+const STOPS = {
+  sewell: [{ t: "River" }, { t: "Volleyball courts", q: "29.8879028,-97.9349821", z: 20, v: "sat", sv: [29.8876, -97.9347, 95] }],
+  mural: [{ t: "78666 mural", q: "29.88361,-97.94085" }, { t: "Wall by the train tracks", q: "29.87978,-97.93985", sv: [29.87978, -97.93985, 245] }]
+}, ZOOM = { canyon: 13 };
+// Real photos that are free to use with credit, from Wikimedia Commons: [file, photographer, license]
+const PHOTOS = {"float": [["San Marcos River Waterfall - San Marcos, Texas (27818714562).jpg", "Jonathan Cutrer", "CC BY 2.0"], ["08-10-26 - San Marcos River, San Marcos, TX, USA - downstream from the headwaters.jpg", "WisdomFromIntrospect", "CC BY-SA 3.0"], ["San Marcos River San Marcos Texas 2023.jpg", "Larry D. Moore", "CC BY 4.0"]], "boats": [["Wetlands boardwalk.jpg", "Larry D. Moore", "CC BY 4.0"]], "rio": [["Rio Vista Park, San Marcos River, whitewater slalom.jpg", "Charlie Llewellin", "CC BY-SA 2.0"], ["Bodyboarders in Rio Vista Park, San Marcos River.jpg", "Charlie Llewellin", "CC BY-SA 2.0"], ["San Marcos River at Rio Vista Park.jpg", "jcutrer", "CC BY-SA 4.0"]], "cave": [["Wonder World Park.jpg", "CMBJ", "CC BY-SA 2.5"], ["Wonder Cave Sign.jpg", "CMBJ", "Public domain"]], "square": [["Hays county courthouse historic district 2013.jpg", "Larry D. Moore", "CC BY 4.0"], ["Hays County Courthouse (2018), San Marcos, TX.jpg", "25or6to4", "CC BY-SA 4.0"], ["Hays courthouse.jpg", "Larry D. Moore", "CC BY 4.0"]], "lbj": [["San marcos lbj museum 2012.jpg", "Larry D. Moore", "CC BY 4.0"]], "caf": [["Centex hangar 2012.jpg", "Larry D. Moore", "CC BY 4.0"], ["Lockheed T-33 Shooting Star - CAF Centex 01.jpg", "Shannon Lucas", "CC BY-SA 3.0"]], "outlets": [["Prime Outlets San Marcos Texas Nima.JPG", "Zereshk", "CC BY-SA 3.0"], ["San Marcos, TX, Premium Outlets IMG 3273.JPG", "Billy Hathorn", "CC BY-SA 3.0"]], "wimberley": [["Blue Hole Regional Park (23904593553).jpg", "Nan Palmero", "CC BY 2.0"], ["Cypress Creek in Wimberley Texas Travel Photography.jpg", "Rebecca Belcher Photography", "CC BY-SA 4.0"], ["Wimberley Texas Downtown 2.JPG", "Travis K. Witt", "CC BY-SA 4.0"]], "gruene": [["Gruene July 2017 5 (Gruene Hall and water tower).jpg", "Michael Barera", "CC BY-SA 4.0"], ["Gruene Hall, TX.JPG", "Van.ike", "CC BY-SA 3.0"], ["Gruene hall.jpg", "Larry D. Moore", "CC BY 4.0"]], "canyon": [["Canyon Lake TX.jpg", "Edward Jackson", "Public domain"], ["USACE Canyon Lake and Dam Texas.jpg", "U.S. Army Corps of Engineers", "Public domain"], ["Canyon Lake Gorge March 2017 IMG1758.jpg", "Larry D. Moore", "CC BY 4.0"]]};
+const LIC = l => /^CC/.test(l) ? "https://creativecommons.org/licenses/" + l.slice(3).toLowerCase().replace(" ", "/") + "/" : "";
+function gallery(p) {
+  const g = el("div", "gal"), out = (t, h) => { const a = el("a", "", t); a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; }, L = PHOTOS[p.id] || [], tr = el("div", "tr");
+  L.forEach(([f, who, l]) => { const c = el("figure"), i = new Image(), cp = el("figcaption"); i.loading = "lazy"; i.alt = "Real photo: " + f.replace(/\.jpe?g$/i, ""); i.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f) + "?width=960"; i.onerror = () => c.remove(); cp.append("Photo: ", out(who, "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_"))), ", ", LIC(l) ? out(l, LIC(l)) : l); c.append(i, cp); tr.append(c); });
+  if (L.length) g.append(tr); const m = el("p", "more", L.length ? "" : "No free-to-use photos of this place yet. "); const b = out(L.length ? "More photos and reviews on Google" : "See visitor photos and reviews on Google", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q)); b.className = "btn"; m.append(b); g.append(m); return g;
+}
 function panel(p, pop) {
-  const box = el("div", "near"), sv = SV[p.id];
+  const box = el("div", "near"), stops = STOPS[p.id]; let sv = SV[p.id], stop = stops ? stops[0] : {};
   if (!googleOK) { // Claude pages can't play Google's views, so offer them one click away instead of a drawn map
     box.classList.add("walk"); const t = el("div"), a = el("a", "btn", sv ? "Walk around here" : "See it from above"), n = el("p", "", "Google's Street View opens in a new tab. On the real website it plays right in this box."); a.target = "_blank"; a.rel = "noopener"; a.href = sv ? "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + sv[0] + "," + sv[1] + "&heading=" + sv[2] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q);
     if (!sv) n.textContent = "Google Maps opens in a new tab. On the real website it shows right in this box."; t.append(a, n); box.append(photo(p, true), t); return box; }
-  const f = el("iframe"), bar = el("div", "gt"), hint = el("p", "hint"), ph = el("div", "ph"); f.title = "Google view of " + p.name; f.allowFullscreen = true; let pick = null;
-  const load = () => { const v = pick || (gview === "street" && !sv ? "sat" : gview); f.hidden = v === "pic"; ph.hidden = v !== "pic";
-    if (v === "street") f.src = "https://maps.google.com/maps?layer=c&cbll=" + sv[0] + "," + sv[1] + "&cbp=11," + sv[2] + ",0,0,0&output=svembed"; else if (v !== "pic") f.src = "https://maps.google.com/maps?q=" + encodeURIComponent(p.q) + (v === "map" ? "&z=16&output=embed" : "&t=k&z=19&output=embed");
+  const f = el("iframe"), bar = el("div", "gt"), hint = el("p", "hint"), ph = el("div", "ph"); f.title = "Google view of " + p.name; f.allowFullscreen = true; let pick = null, gal = null, row = null;
+  const load = () => { const v = pick || (gview === "street" && !sv ? "sat" : gview); f.hidden = v === "pic" || v === "photos"; ph.hidden = v !== "pic"; if (row) row.hidden = f.hidden; if (gal) gal.hidden = v !== "photos"; if (v === "photos" && !gal) { gal = gallery(p); hint.before(gal); }
+    if (v === "street") f.src = "https://maps.google.com/maps?layer=c&cbll=" + sv[0] + "," + sv[1] + "&cbp=11," + sv[2] + ",0,0,0&output=svembed"; else if (!f.hidden) f.src = "https://maps.google.com/maps?q=" + encodeURIComponent(stop.q || p.q) + (v === "map" ? "&z=" + (ZOOM[p.id] ? 11 : 16) + "&output=embed" : "&t=k&z=" + (stop.z || ZOOM[p.id] || 19) + "&output=embed");
     hint.hidden = v !== "street"; hint.textContent = "Drag to look around. Click the white arrows to walk. Lost? Click Street again to start over.";
     bar.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
-  [["street", "Street"], ["sat", "From above"], ["map", "Map"], ["pic", "Picture"]].forEach(([v, t]) => { if ((v === "street" && !sv) || (v === "pic" && !pop)) return; const b = el("button", "", t); b.type = "button"; b.dataset.v = v; b.onclick = () => { if (v === "pic") pick = v; else { pick = null; gview = v; if (v === "street" || !sv) pick = v; } load(); }; bar.append(b); });
+  [["street", "Street"], ["sat", "From above"], ["map", "Map"], ["photos", "Photos"], ["pic", "Drawing"]].forEach(([v, t]) => { if ((v === "street" && !sv) || (v === "pic" && !pop)) return; const b = el("button", "", t); b.type = "button"; b.dataset.v = v; b.onclick = () => { if (v === "pic" || v === "photos") pick = v; else { pick = null; gview = v; if (v === "street" || !sv) pick = v; } load(); }; bar.append(b); });
   const big = el("button", "big", pop ? "Full" : "Bigger"); big.type = "button"; if (pop) big.setAttribute("aria-label", "Full screen"); big.onclick = () => { if (!pop) return openPop(p.id); if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen(); }; if (!pop || document.fullscreenEnabled) bar.append(big);
-  if (pop) { ph.append(art(p, true, "plain")); } box.append(f, bar); if (pop) box.append(ph); box.append(hint); load(); return box;
+  if (stops) { row = el("div", "gt stops"); row.append(el("span", "", "Look at")); stops.forEach(x => { const b = el("button", "", x.t); b.type = "button"; b.setAttribute("aria-pressed", x === stop); b.onclick = () => { stop = x; sv = x.sv || SV[p.id]; pick = x.v || "street"; row.querySelectorAll("button").forEach(n => n.setAttribute("aria-pressed", n === b)); load(); }; row.append(b); }); }
+  if (pop) { ph.append(art(p, true, "plain")); } box.append(f, bar); if (row) bar.after(row); if (pop) box.append(ph); box.append(hint); load(); return box;
 }
 // More info behind the "i" button: [address, phone, website, things worth knowing]. Read from Google Maps on Dec 30, 2026.
 const INFO = {
@@ -452,6 +482,8 @@ const INFO = {
   cave: ["1000 Prospect St", "(512) 392-6711", "http://www.wonderworldpark.com/", ["The cave tour has a lot of walking and climbing.", "The park also has a wildlife train ride, an anti-gravity house and a tower.", "Buy tickets ahead."]],
   sky: ["517 Airfield Rd, Fentress", "(512) 488-2214", "https://sanmarcos.skydivespaceland.com/", ["It is out in Fentress, not in town, so you need a car.", "First-timers are welcome."]],
   root: ["215 N LBJ Dr", "(512) 392-5158", "https://rootcellarcafe.com/", ["Weekend brunch often has a wait, so reserve.", "Street parking is free but hard to find.", "There is a bar upstairs and seats outside."]],
+  jos: ["310 Mary St", "(512) 878-8448", "https://www.facebook.com/Jos-Cafe-242591845931740/", ["Breakfast is served all day.", "Dogs can sit outside with you. Free Wi-Fi."]],
+  putt: ["307 S LBJ Dr", "(512) 222-9838", "http://www.puttpub.com/", ["Families are welcome until 8 pm, then it is 21 and up. Call to double check.", "Opens at 3 pm Monday to Thursday, and at noon Friday to Sunday."]],
   curry: ["216 North St", "(512) 667-7094", "http://www.northsmtx.com/", ["Indian food with a Tex-Mex twist, like curry tacos and curry queso.", "Free parking, and dogs can sit outside with you."]],
   wake: ["1432 Old Ranch Rd 12", "(512) 754-9253", "https://wakethedeadcoffeehouse.squarespace.com/events", ["Good for studying. The patio is dog friendly.", "Free parking in the lot."]],
   palmers: ["218 Moore St", "(512) 353-3500", "https://www.palmerstexas.com/", ["The courtyard has a big tree and a fireplace.", "Sunday brunch, happy hour and free parking.", "They take reservations."]],
@@ -476,7 +508,7 @@ const COST = {
   float: ["$15–25", "$25 for a tube with the shuttle, or $15 for the shuttle if you bring your own tube."], sewell: ["Free", "Free. Parking nearby may cost money."], boats: ["$9–13", "$13 adults, $11 for 65 and up, $9 for ages 3 to 12."], rio: ["Free", "Free, and so is parking."],
   paddle: ["$30–55", "About $30 for a 2-hour clear kayak rental, about $55 for the night glow tour. Ask about lesson prices."], dam: ["Free", "Free."], purg: ["Free", "Free."], walk: ["Free", "Free."],
   cave: ["$12–25", "Their site lists $16, or $12 for San Marcos locals. The ticket with every attraction costs more, about $25."], sky: ["$229–279", "First jump with an instructor. Cheapest on weekdays if you pay a day ahead. Video costs extra."],
-  root: ["$10–20", "Per person for a meal."], curry: ["$10–20", "Per person for a meal."], wake: ["$1–10", "Per person for coffee or a snack."], palmers: ["$20–60", "Per person. Dinner is at the higher end."], fresco: ["$10–20", "Per person for a bowl."], middleton: ["about $7–25", "Our guess for a drink or two, plus food from the truck."],
+  root: ["$10–20", "Per person for a meal."], jos: ["$10–20", "Per person for a meal."], putt: ["about $8–15", "Our guess per game. It was $8 a person in 2020. Food and drinks cost extra."], curry: ["$10–20", "Per person for a meal."], wake: ["$1–10", "Per person for coffee or a snack."], palmers: ["$20–60", "Per person. Dinner is at the higher end."], fresco: ["$10–20", "Per person for a bowl."], middleton: ["about $7–25", "Our guess for a drink or two, plus food from the truck."],
   square: ["Free", "Free to walk around."], lbj: ["Free", "Free."], mural: ["Free", "Free."], porch: ["$10–20", "Per person for food and drinks."], caf: ["Free", "Free. Donations keep the planes flying."], art: ["Free to look", "Free to look around. Art prices vary."],
   vintage: ["about $10–50", "Our guess per piece. Free to look."], market: ["about $5–20", "Our guess for a snack or some produce. Free to look."], flea: ["about $5–40", "Our guess per find. Free to look."], outlets: ["Varies", "Free to walk around. Depends on what you buy."],
   wimberley: ["$8–12", "To swim at Blue Hole in summer: $12 adults, $8 youth and 60 and up. Walking around town is free."], gruene: ["Free–$40", "Many shows are free. Ticketed nights often run $15 to $40, and big names cost more."], canyon: ["$5–20 a car", "Park entry per car. $20 for most visitors, $5 if your car is registered in Comal County."]
@@ -522,7 +554,7 @@ function nearView(id) {
 }
 paint = PicMap($("pframe"));
 build();
-function setDraft(d) { draft = d; document.body.dataset.draft = d; const pic = painted(); $("pframe").hidden = !pic; $("frame").hidden = pic; if (pic) paint.src(mapFile()); try { localStorage.setItem("smtx-draft8", d); } catch (e) {} document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d)); document.querySelectorAll(".mpin").forEach(b => b.querySelector(".med").replaceChildren(art(P.find(p => p.id === b.dataset.id), false, "pin"))); renderGrid(); show(current, false); }
+function setDraft(d) { draft = d; document.body.dataset.draft = d; const pic = painted(); $("pframe").hidden = !pic; $("frame").hidden = pic; if (pic) paint.src(mapFile()); document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d)); document.querySelectorAll(".mpin").forEach(b => b.querySelector(".med").replaceChildren(art(P.find(p => p.id === b.dataset.id), false, "pin"))); renderGrid(); show(current, false); }
 document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setDraft(b.dataset.d)); setDraft(draft);
 </script>
 </body>
