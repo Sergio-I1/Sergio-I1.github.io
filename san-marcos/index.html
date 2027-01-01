@@ -167,6 +167,7 @@ a.site{color:inherit;text-decoration:none}a.site .nl{text-decoration:underline;t
 h1 .w{display:inline-block;transform-origin:0 0;will-change:transform}
 .intro .top{position:relative;z-index:60;clip-path:none}.intro .top>div:first-child{position:relative;z-index:2;pointer-events:none}.pre .top>*{visibility:hidden}.intro .mapframe{will-change:transform;transform-origin:0 0}
 .skip{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;pointer-events:none;background:#111;color:#fff;font:600 14px/1 var(--body);padding:11px 16px;border-radius:99px}.intro,.intro body{cursor:pointer}
+.spot .btn.web{background:#fff;border-color:#fff;color:#1f4fae}
 .near .gt.stops{align-items:center;border-top:1px solid #dfe4ee}.gt.stops span{font-size:13px;color:#4a463d;padding:0 2px}
 @media (max-width:620px){a.site small{display:block;font-size:13px;margin-top:5px}}
 </style>
@@ -365,9 +366,9 @@ try { saved = new Set(JSON.parse(localStorage.getItem("smtx-saved") || "[]")); }
 const persist = () => { try { localStorage.setItem("smtx-saved", JSON.stringify([...saved])); } catch (e) {} };
 let filter = "all", current = "float";
 
-function nameLink(p) { // the name opens the official site, or a Google search when there isn't one
-  const web = INFO[p.id][2] || p.url, fb = /facebook/.test(web), a = el("a", "site"); a.target = "_blank"; a.rel = "noopener"; a.href = web || "https://www.google.com/search?q=" + encodeURIComponent(p.q);
-  a.append(el("span", "nl", p.name), document.createTextNode(" "), el("small", "", web ? "(click here for the " + (fb ? "Facebook page)" : "official website)") : "(click here to search Google)")); return a;
+const webOf = p => { const web = INFO[p.id][2] || p.url; return { href: web || "https://www.google.com/search?q=" + encodeURIComponent(p.q), label: !web ? "Search Google" : /facebook/.test(web) ? "Facebook page" : "Official website" }; };
+function nameLink(p) { // the name opens the same page as the website button
+  const w = webOf(p), a = el("a", "site"); a.target = "_blank"; a.rel = "noopener"; a.href = w.href; a.title = w.label; a.append(el("span", "nl", p.name)); return a;
 }
 function show(id, scroll) {
   current = id;
@@ -380,7 +381,7 @@ function show(id, scroll) {
   const facts = el("div", "facts");
   facts.append(el("span", "cost", COST[p.id][0]));
   p.facts.forEach(f => facts.append(el("span", "", f)));
-  const acts = el("div", "acts");
+  const acts = el("div", "acts"), wb = webOf(p), wa = el("a", "btn web", wb.label); wa.href = wb.href; wa.target = "_blank"; wa.rel = "noopener"; acts.append(wa);
   const map = el("a", "btn", "Google Maps"); map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.q); map.target = "_blank"; map.rel = "noopener";
   const am = el("a", "btn", "Apple Maps"); am.href = "https://maps.apple.com/?q=" + encodeURIComponent(p.q); am.target = "_blank"; am.rel = "noopener"; acts.append(map, am);
   const on = saved.has(id), sv = el("button", "btn save", on ? "On my list" : "Add to my list");
