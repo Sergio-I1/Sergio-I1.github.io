@@ -410,7 +410,7 @@ function panel(p, pop) {
 }
 // More info behind the "i" button: [address, phone, website, things worth knowing]. Read from Google Maps on Dec 30, 2026.
 const INFO = {
-  mueller: ["206 W 2nd St", "(512) 352-6206", "https://www.louiemuellerbarbecue.com/", ["They close when the meat runs out, so go early.", "Hours change by day. Check before you drive over."]],
+  mueller: ["206 W 2nd St", "(512) 352-6206", "https://www.louiemuellerbarbecue.com/", ["They close when the meat runs out, so go early.", "Open Wednesday to Saturday, starting at 11 am."]],
   davis: ["400 S Robinson St", "(512) 309-4083", "http://www.davis-bbq.com/", ["It is small, so many people eat outside or take it with them.", "Open about 10 to 5:30, closed Sunday."]],
   lucky: ["220 E 4th St", "(512) 352-8777", "http://luckyduckcafe.com/", ["It opens at 11 am every day.", "Good for families. There is a kids' menu."]],
   pie: ["105 E 3rd St", "(512) 309-4131", "https://www.thetexancafe.com/", ["It is right off Main Street, so park once and walk downtown after."]],
@@ -421,7 +421,7 @@ const INFO = {
   heritage: ["400 N Main St", "(512) 352-3463", "https://www.taylortx.gov/247/Heritage-Square", ["The farmers market is usually Saturday mornings, starting at 10. Check the city page first.", "Town festivals happen here too."]],
   moody: ["114 W 9th St", "(512) 352-8654", "http://moodymuseum.com/", ["Open Friday 2 to 5 pm and Saturday 11 am to 4 pm.", "Call to ask about a guided tour."]],
   pickett: ["203 N Main St", "", "", ["He was the first Black cowboy in the National Rodeo Cowboy Hall of Fame.", "It is an easy stop on a walk downtown."]],
-  sparrow: ["113 W 2nd St", "(512) 309-4483", "http://www.blacksparrowmusicparlor.com/", ["Check the calendar first. Some shows need tickets."]],
+  sparrow: ["113 W 2nd St", "(512) 309-4483", "http://www.blacksparrowmusicparlor.com/", ["It opens mostly for shows, so check the calendar or call first."]],
   tour: ["201 E 1st St (stop 1)", "(512) 352-3463", "https://taylormadetexas.com/about/architectural-walking-tour/", ["Download the map from the page, or pick one up at the Chamber of Commerce.", "Movies like Varsity Blues and Transformers: Age of Extinction filmed scenes in and around town."]],
   fest: ["400 N Main St", "(512) 309-6185", "https://www.taylortx.gov/911/Events", ["Music on Main is on third Thursdays in season.", "Check the city calendar for this year's dates."]],
   art: ["120 W 2nd St, Suite A", "", "http://tagat120art.com/", ["Open about 11 am to 6 pm."]],
@@ -429,7 +429,7 @@ const INFO = {
   oldhigh: ["410 W 7th St", "(512) 595-0511", "http://www.oldtaylorhigh.com/", ["Plowman's Kitchen serves breakfast in the old band room.", "Each shop sets its own hours. Afternoons are safest."]],
   vintique: ["2121 N Main St", "(737) 259-9009", "https://vintiquemall.com/", ["Downtown has more antique shops along 2nd Street."]],
   expo: ["5350 Bill Pickett Trail", "(512) 238-2101", "https://www.wilcotx.gov/1396/Williamson-County-Expo-Center", ["The county fair and rodeo is usually here in October.", "Check dates before you plan a trip."]],
-  granger: ["Granger Lake, north of Taylor", "(512) 859-2668", "https://www.recreation.gov/camping/campgrounds/232745", ["There are several parks around the lake. Wilson H. Fox Park has the easiest boat ramp.", "Bring water, shade and bug spray."]],
+  granger: ["Granger Lake, north of Taylor", "(512) 859-2668", "https://www.recreation.gov/camping/campgrounds/232745", ["There are several parks around the lake. Wilson H. Fox Park has the easiest boat ramp.", "The swim beaches close for the season in winter. Trails and boat ramps stay open."]],
   sweet: ["14400 E State Hwy 29, Georgetown", "(512) 766-3276", "http://www.sweeteats.com/", ["Ticket prices change with the season. Check online first."]]
 };
 // Rough price per person: [short range, what it covers]. Looked up December 31, 2026. "about" marks a guess.
@@ -453,7 +453,7 @@ const COST = {
   oldhigh: ["Free", "Free to walk around."],
   vintique: ["Free", "Free to look around."],
   expo: ["about $10–20", "It was $20, or $10 for ages 3 to 7, in 2024. Parking was $5."],
-  granger: ["about $5", "Visitors report about $5 for a day pass."],
+  granger: ["$5", "$5 for a day pass, per car. Cards only, no cash."],
   sweet: ["Varies", "Ticket prices change by season."]
 };
 function infoBox(p) {
