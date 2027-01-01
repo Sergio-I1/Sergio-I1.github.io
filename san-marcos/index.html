@@ -440,7 +440,7 @@ const NS = "http://www.w3.org/2000/svg", mk = (t, a) => { const e = document.cre
 const flip = str => str.split(" ").map(p => { const [x, y] = p.split(","); return x + "," + (-y); }).join(" ");
 let town = null, mv = null, paint = null;
 // The little panel is live Google imagery wherever Google's map can load. Claude pages block it, so there it falls back to the drawn close-up.
-const SITE = "https://sergio-i1.github.io/san-marcos/";
+const SITE = "https://san-marcos-guide.pages.dev/";
 let googleOK = !!window.GOOGLE || !/claude|anthropic/i.test(location.hostname + document.referrer);
 document.addEventListener("securitypolicyviolation", e => { if (googleOK && /google/.test(e.blockedURI)) { googleOK = false; show(current); } });
 let gview = "street";
