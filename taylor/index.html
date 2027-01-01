@@ -11,11 +11,11 @@ if (!/[?&]place=/.test(location.search) && !matchMedia("(prefers-reduced-motion:
 </script>
 <meta name="description" content="A free, student-made guide to things to do in Taylor, Texas, with a painted map, rough prices and street views.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Plan: a printed field guide. White page, serif names, blue italic numbers, thin rules. One loud thing: the glossy river map. Title carries an orange offset shadow. */
 :root{color-scheme:light;--bg:#fff8eb;--ink:#111;--mute:#4a463d;--line:#e2d3b5;--blue:#0b7a43;--pop:#f26b3a;--sun:#c9ecd2;--soft:#fff;--land:#bfeccf;--land2:#9fdcb7;--river:#12b5c9;--river2:#0a7fd0;
---disp:"Instrument Serif",Georgia,serif;--body:"Inter",system-ui,sans-serif}
+--disp:"Caprasimo",Georgia,serif;--body:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 var(--body)}
 button{font:inherit;color:inherit}
@@ -39,6 +39,14 @@ h1 i{color:var(--blue)}
 .stats{display:flex;gap:22px;margin-top:22px;color:var(--mute);font-size:14px}
 .stats button{border:0;background:none;padding:6px 8px;margin:-6px -8px;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}.stats button:hover{text-decoration:underline;text-underline-offset:4px;background:rgba(255,255,255,.4)}.stats button:active{transform:translateY(1px)}
 .stats b{display:block;font:italic 400 38px/1 var(--disp);color:var(--blue)}
+
+@font-face{font-family:"Caprasimo";src:url(caprasimo.woff2) format("woff2");font-display:swap}
+:root{--pop:#0b6a3b}.spot{--pop:#c9ecd2}
+h1{font-size:clamp(50px,6vw,84px);line-height:1;text-shadow:4px 4px 0 #fff}h1 i{font-style:normal}
+.surprise,.ibtn.ci:hover{color:#fff!important}.row .fr:not(.paid){color:#fff!important}.top{--blue:#0b6a3b}
+.mpin.on .med:has(.cute){filter:drop-shadow(0 0 7px #fff) drop-shadow(0 4px 2px rgba(0,0,0,.4))}
+.row .nm{font-size:20px}.spot h2{font-size:clamp(26px,2.5vw,33px);line-height:1.08}
+@media(max-width:700px){.row .nm{font-size:18px}}
 </style>
 <div class="wrap">
 <section class="top">
@@ -506,7 +514,7 @@ document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setDra
 (function () {
   const root = document.documentElement; if (!root.classList.contains("intro")) return;
   const map = $("pframe"), img = map.querySelector(".pm>img"), sec = document.querySelector(".top"), W = [...document.querySelectorAll("h1 .w")], run = [];
-  const ready = Promise.all([document.fonts.load('400 60px "Instrument Serif"').catch(() => 0), document.fonts.ready, img && img.decode ? img.decode().catch(() => 0) : 0]);
+  const ready = Promise.all([document.fonts.load('400 60px "Caprasimo"').catch(() => 0), document.fonts.ready, img && img.decode ? img.decode().catch(() => 0) : 0]);
   Promise.race([ready, new Promise(r => setTimeout(r, 3500))]).then(() => {
     if (!root.classList.contains("intro") || scrollY > 40) { root.classList.remove("intro", "pre"); return; }
     window.introOn = true;
