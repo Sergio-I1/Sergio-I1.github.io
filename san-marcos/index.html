@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Things to do in San Marcos</title>
 <meta name="robots" content="noindex">
+<script>
+// The opening: the page waits on plain yellow until the fonts and the map are ready.
+if (!/[?&]place=/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("intro", "pre"); setTimeout(function () { document.documentElement.classList.remove("pre"); if (!window.introOn) document.documentElement.classList.remove("intro"); }, 5000); }
+</script>
 <meta name="claude:search" content="A field guide to things to do in San Marcos, Texas. A glossy tilting sketch map of the river and downtown sits above a numbered list of 31 spots, each with a small drawing, a short note and a link to open it in Maps. Filter by river, outdoors, food, culture, shopping, free things and day trips, save places to a list, or let the surprise button pick. A college town city guide and bucket list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -40,7 +44,7 @@ h1 i{color:var(--blue)}
 <section class="top">
   <div>
     <div class="eyebrow">A FIELD GUIDE TO</div>
-    <h1>San Marcos, <i>Texas</i></h1>
+    <h1><span class="w">San</span> <span class="w">Marcos,</span> <i class="w">Texas</i></h1>
     <p class="lede">The river stays around 72 degrees all year. Tap a picture on the map, or a card below.</p>
     <button class="surprise" id="surprise" type="button">Pick one for me</button>
     <div class="stats"><button type="button" data-f="0"><b id="s-all">0</b>things to do</button><button type="button" data-f="1"><b id="s-free">0</b>cost nothing</button><button type="button" data-f="-1"><b id="s-saved">0</b>on your list</button></div>
@@ -160,6 +164,8 @@ a.site{color:inherit;text-decoration:none}a.site .nl{text-decoration:underline;t
 .pm .mpin .lab{transform-origin:50% 0}.pm .mpin:hover{z-index:5!important}
 .addmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:200px;border:2px dashed var(--ink);border-radius:18px;background:none;color:var(--ink);font:600 16px/1.3 var(--body);cursor:pointer;padding:18px}.addmore .plus{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:#ffd23f;font:600 38px/1 var(--body);padding-bottom:4px}.addmore:hover{background:#fff3d2}
 .real{display:block;position:relative;z-index:3;background:#111;color:#fff;font-weight:600;text-align:center;padding:12px 16px;border-radius:12px;margin:0 0 42px;text-decoration:none}
+h1 .w{display:inline-block;transform-origin:0 0;will-change:transform}
+.intro .top{position:relative;z-index:60;clip-path:none}.intro .top>div:first-child{position:relative;z-index:2;pointer-events:none}.pre .top>*{visibility:hidden}.intro .mapframe{will-change:transform;transform-origin:0 0}
 .near .gt.stops{align-items:center;border-top:1px solid #dfe4ee}.gt.stops span{font-size:13px;color:#4a463d;padding:0 2px}
 @media (max-width:620px){a.site small{display:block;font-size:13px;margin-top:5px}}
 </style>
@@ -462,7 +468,7 @@ function gallery(p) {
 function panel(p, pop) {
   const box = el("div", "near"), stops = STOPS[p.id]; let sv = SV[p.id], stop = stops ? stops[0] : {};
   if (!googleOK) { // Claude pages can't play Google's views, so offer them one click away instead of a drawn map
-    box.classList.add("walk"); const t = el("div"), a = el("a", "btn", "Play Street View"), n = el("p", "", "Claude's preview can't play Google. The real website plays it by itself, right in this box."); a.target = "_blank"; a.rel = "noopener"; a.href = SITE + "?place=" + p.id; t.append(a, n); box.append(photo(p, true), t); return box; }
+    box.classList.add("walk"); const t = el("div"); t.append(el("p", "", "Street View plays here on the website: san-marcos-guide.pages.dev")); box.append(photo(p, true), t); return box; }
   const f = el("iframe"), bar = el("div", "gt"), hint = el("p", "hint"), ph = el("div", "ph"); f.title = "Google view of " + p.name; f.allowFullscreen = true; let pick = null, gal = null, row = null;
   const load = () => { const v = pick || (gview === "street" && !sv ? "sat" : gview); f.hidden = v === "pic" || v === "photos"; ph.hidden = v !== "pic"; if (row) row.hidden = f.hidden; if (gal) gal.hidden = v !== "photos"; if (v === "photos" && !gal) { gal = gallery(p); hint.before(gal); }
     if (v === "street") f.src = "https://maps.google.com/maps?layer=c&cbll=" + sv[0] + "," + sv[1] + "&cbp=11," + sv[2] + ",0,0,0&output=svembed"; else if (!f.hidden) f.src = "https://maps.google.com/maps?q=" + encodeURIComponent(stop.q || p.q) + (v === "map" ? "&z=" + (ZOOM[p.id] ? 11 : 16) + "&output=embed" : "&t=k&z=" + (stop.z || ZOOM[p.id] || 19) + "&output=embed");
@@ -569,9 +575,37 @@ function nearView(id) {
 paint = PicMap($("pframe"));
 build();
 { const q = new URLSearchParams(location.search).get("place"); if (P.some(p => p.id === q)) { current = q; setTimeout(() => show(q, true), 300); }
-  if (!googleOK) { const b = el("a", "real", "This is a preview. Open the real website, where Street View plays by itself →"); b.href = SITE; b.target = "_blank"; b.rel = "noopener"; document.querySelector(".wrap").prepend(b); } }
+  if (!googleOK) { const b = el("a", "real", "Open the website to walk around in Street View: san-marcos-guide.pages.dev"); b.href = SITE; b.target = "_blank"; b.rel = "noopener"; document.querySelector(".wrap").prepend(b); } }
 function setDraft(d) { draft = d; document.body.dataset.draft = d; const pic = painted(); $("pframe").hidden = !pic; $("frame").hidden = pic; if (pic) paint.src(mapFile()); document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d)); document.querySelectorAll(".mpin").forEach(b => b.querySelector(".med").replaceChildren(art(P.find(p => p.id === b.dataset.id), false, "pin"))); renderGrid(); show(current, false); }
 document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setDraft(b.dataset.d)); setDraft(draft);
+(function () {
+  const root = document.documentElement; if (!root.classList.contains("intro")) return;
+  const map = $("pframe"), img = map.querySelector(".pm>img"), sec = document.querySelector(".top"), W = [...document.querySelectorAll("h1 .w")], run = [];
+  const ready = Promise.all([document.fonts.load('400 60px "Instrument Serif"').catch(() => 0), document.fonts.ready, img && img.decode ? img.decode().catch(() => 0) : 0]);
+  Promise.race([ready, new Promise(r => setTimeout(r, 3500))]).then(() => {
+    if (!root.classList.contains("intro") || scrollY > 40) { root.classList.remove("intro", "pre"); return; }
+    window.introOn = true;
+    const vw = root.clientWidth, vh = innerHeight, m = map.getBoundingClientRect(), w = W.map(e => e.getBoundingClientRect()), ease = "cubic-bezier(.65,0,.2,1)";
+    // Start: one line of title over a big map, in the middle of the screen.
+    const gap = w[0].height * .2, full = w.reduce((t, r) => t + r.width, 0) + gap * 2, ms0 = Math.max(.6, Math.min((vw * .86) / m.width, (vh * .68) / m.height)), ts = Math.min((m.width * ms0) / full, (vh * .15) / w[0].height, 1.15), th = w[0].height * ts, mw = m.width * ms0, mh = m.height * ms0, top = Math.max(14, (vh - th - 18 - mh) / 2), mx = (vw - mw) / 2, my = top + th + 18;
+    const go = (e, k, o) => { const a = e.animate(k, Object.assign({ fill: "both", easing: ease }, o)); run.push(a); return a; };
+    const MOVE = 2500, LONG = 2300;
+    go(map, [{ transform: `translate(${mx - m.left}px,${my - m.top}px) scale(${ms0})` }, { transform: "none" }], { delay: MOVE, duration: LONG });
+    let x = (vw - full * ts) / 2; W.forEach((e, n) => { const r = w[n], low = r.top - w[0].top > 20; // words that end on a lower line drop first, then slide over
+      go(e, [{ transform: `translateY(${top - r.top}px) scale(${ts})` }, { transform: "translateY(0px) scale(1)" }], { delay: low ? MOVE - 350 : MOVE, duration: low ? LONG * .62 : LONG }); go(e, [{ translate: `${x - r.left}px 0px` }, { translate: "0px 0px" }], { delay: low ? MOVE + 150 : MOVE, duration: LONG }); x += (r.width + gap) * ts; });
+    go(map, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" }); go(W[0].parentNode, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" });
+    // The stickers fade in one after another, from left to right.
+    const pins = [...map.querySelectorAll(".mpin")], box = pins.map(b => b.getBoundingClientRect().left), order = box.map((_, n) => n).sort((a, b) => box[a] - box[b]);
+    order.forEach((n, i) => { const d = 550 + i * 42, b = pins[n]; go(b, [{ opacity: 0 }, { opacity: 1 }], { delay: d, duration: 600, easing: "ease-out" }); go(b.querySelector(".med"), [{ transform: "translateY(14px) scale(.6)" }, { transform: "none" }], { delay: d, duration: 700, easing: "cubic-bezier(.2,1.3,.4,1)" }); });
+    map.querySelectorAll(".pm>*:not(img):not(.mpin)").forEach(e => go(e, [{ opacity: 0 }, { opacity: 1 }], { delay: e.classList.contains("bt") ? MOVE + LONG - 300 : 900, duration: 900, easing: "ease-out" }));
+    // Everything else comes in at the end.
+    [document.querySelector(".eyebrow"), ...document.querySelectorAll(".lede,.surprise,.top .stats,.top .cap")].forEach((e, n) => e && go(e, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { delay: MOVE + LONG - 500 + n * 110, duration: 650, easing: "ease-out" }));
+    const last = go(sec, [{ clipPath: `inset(-${vh}px -100vmax -${vh}px -100vmax)` }, { clipPath: "inset(0px -100vmax 0px -100vmax)" }], { delay: MOVE + 500, duration: LONG });
+    root.classList.remove("pre");
+    const ev = ["wheel", "touchmove", "keydown", "pointerdown", "resize"], done = () => { ev.forEach(n => removeEventListener(n, skip)); root.classList.remove("intro"); run.forEach(a => a.cancel()); }, skip = () => done();
+    ev.forEach(n => addEventListener(n, skip, { passive: true })); Promise.all(run.map(a => a.finished)).then(done, () => 0);
+  });
+})();
 </script>
 </body>
 </html>
