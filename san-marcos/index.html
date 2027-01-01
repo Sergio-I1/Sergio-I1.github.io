@@ -592,8 +592,8 @@ document.querySelectorAll(".looks button").forEach(b => b.onclick = () => setDra
     const go = (e, k, o) => { const a = e.animate(k, Object.assign({ fill: "both", easing: ease }, o)); run.push(a); return a; };
     const MOVE = 2500, LONG = 2300;
     go(map, [{ transform: `translate(${mx - m.left}px,${my - m.top}px) scale(${ms0})` }, { transform: "none" }], { delay: MOVE, duration: LONG });
-    let x = (vw - full * ts) / 2; W.forEach((e, n) => { const r = w[n], low = r.top - w[0].top > 20; // words that end on a lower line drop first, then slide over
-      go(e, [{ transform: `translateY(${top - r.top}px) scale(${ts})` }, { transform: "translateY(0px) scale(1)" }], { delay: low ? MOVE - 350 : MOVE, duration: low ? LONG * .62 : LONG }); go(e, [{ translate: `${x - r.left}px 0px` }, { translate: "0px 0px" }], { delay: low ? MOVE + 150 : MOVE, duration: LONG }); x += (r.width + gap) * ts; });
+    let x = (vw - full * ts) / 2; W.forEach((e, n) => { const r = w[n]; // one straight diagonal line for each word; "San" leaves first so the others have room
+      go(e, [{ transform: `translate(${x - r.left}px,${top - r.top}px) scale(${ts})` }, { transform: "translate(0px,0px) scale(1)" }], { delay: MOVE - 200 + Math.round((r.top - w[0].top) / w[0].height) * 230, duration: LONG - 260 }); x += (r.width + gap) * ts; });
     go(map, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" }); go(W[0].parentNode, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" });
     // The stickers fade in one after another, from left to right.
     const pins = [...map.querySelectorAll(".mpin")], box = pins.map(b => b.getBoundingClientRect().left), order = box.map((_, n) => n).sort((a, b) => box[a] - box[b]);
