@@ -14,7 +14,7 @@ if (!/[?&]place=/.test(location.search) && !matchMedia("(prefers-reduced-motion:
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Plan: a printed field guide. White page, serif names, blue italic numbers, thin rules. One loud thing: the glossy river map. Title carries an orange offset shadow. */
-:root{color-scheme:light;--bg:#fff8eb;--ink:#111;--mute:#4a463d;--line:#e2d3b5;--blue:#1a49ab;--pop:#f26b3a;--sun:#cfe4fb;--soft:#fff;--land:#bfeccf;--land2:#9fdcb7;--river:#12b5c9;--river2:#0a7fd0;
+:root{color-scheme:light;--bg:#fff8eb;--ink:#111;--mute:#4a463d;--line:#e2d3b5;--blue:#1a49ab;--pop:#f26b3a;--sun:#143a8c;--soft:#fff;--land:#bfeccf;--land2:#9fdcb7;--river:#12b5c9;--river2:#0a7fd0;
 --disp:"Caprasimo",Georgia,serif;--body:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 var(--body)}
@@ -41,9 +41,10 @@ h1 i{color:var(--blue)}
 .stats b{display:block;font:italic 400 38px/1 var(--disp);color:var(--blue)}
 
 @font-face{font-family:"Caprasimo";src:url(caprasimo.woff2) format("woff2");font-display:swap}
-:root{--pop:#f7b92b}.spot{--pop:#f7b92b}
-h1{font-size:clamp(44px,4.75vw,68px);line-height:1;text-shadow:4px 4px 0 #ffd568}h1 i{font-style:normal}
-.top{--blue:#143a8c}
+:root{--pop:#f9cf3a}
+h1{font-size:clamp(44px,4.75vw,68px);line-height:1;text-shadow:4px 4px 0 #000}h1 i{font-style:normal}
+.top{--blue:#f9cf3a;--ink:#fff;--mute:#e3ebff;color:#fff}.top .surprise{color:#111;border-color:#111;box-shadow:4px 4px 0 #000}.top .mapframe{border-color:#111;--ink:#111;--mute:#444;color:#111}.top .mapframe button{color:#111}
+body .spot{--bg:#f9cf3a;--ink:#111;--mute:#33301f;--blue:#143a8c;--pop:#111}body .spot .ibtn,body .spot .facts .free,body .spot .cost{color:#111}body .spot .pic,body .spot .near{border-color:#111}body .spot .btn{border-color:#111;color:#111}body .spot .btn.web{background:#fff;border-color:#111;color:#143a8c}body .spot .btn.save{background:#143a8c;border-color:#111;color:#fff}body .spot .btn.save[aria-pressed="true"]{background:#fff;border-color:#111;color:#111}body .spot .ibtn[aria-expanded="true"]{background:#111;color:#fff}
 .mpin.on .med:has(.cute){filter:drop-shadow(0 0 7px #fff) drop-shadow(0 4px 2px rgba(0,0,0,.4))}
 .row .nm{font-size:20px}.spot h2{font-size:clamp(26px,2.5vw,33px);line-height:1.08}
 @media(max-width:700px){.row .nm{font-size:18px}}
